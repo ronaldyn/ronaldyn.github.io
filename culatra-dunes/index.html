@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When the dune feeds the beach: Culatra Island, 2009–2011</title>
+<meta name="description" content="An interactive companion to Dabu et al. (2025): two years of storms, shoreline change and dune retreat on a Portuguese barrier island, transect by transect.">
+<meta property="og:title" content="When the dune feeds the beach">
+<meta property="og:description" content="Interactive companion to a coupled shoreline and dune model of Culatra Island, Portugal.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23124450'/%3E%3Cpath d='M3 22c6 0 7-11 13-11s7 11 13 11v4H3z' fill='%23e9d8ac'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#explore">Skip to the island explorer</a>
+
+<header class="top">
+  <a class="brand" href="#top">Culatra dunes</a>
+  <nav aria-label="Sections">
+    <a href="../">← All projects</a>
+    <a href="#explore">Explore</a>
+    <a href="#exchange">Finding</a>
+    <a href="#lab">Storm lab</a>
+    <a href="#drivers">Drivers</a>
+    <a href="#validation">Validation</a>
+    <a href="#paper">Paper</a>
+  </nav>
+  <button id="theme" class="btn quiet" type="button">Dark mode</button>
+</header>
+
+<main id="top">
+<section class="hero wrap">
+  <h1>When the dune feeds the beach</h1>
+  <p class="lede">On Culatra, a barrier island in southern Portugal, storms cut the dune back and hand its sand to the shoreline. This page replays two years of that exchange along 85 transects, using the coupled model from our paper.</p>
+  <p class="by">Ronaldyn Dabu, Dano Roelvink, Juan Garzon and Ap van Dongeren. <a href="https://doi.org/10.5194/egusphere-2025-2384">EGUsphere preprint, 2025</a></p>
+</section>
+
+<section id="explore" class="wrap" aria-labelledby="h-explore">
+  <h2 id="h-explore" class="sr">Island explorer</h2>
+
+  <div class="controls" role="group" aria-label="Explorer controls">
+    <button id="play" class="btn primary" type="button">Play 2009–2011</button>
+    <label class="time"><span class="sr">Date</span><input id="day" type="range" min="0" step="1"></label>
+    <output id="date" for="day"></output>
+    <div class="seg" role="group" aria-label="Quantity shown">
+      <button type="button" data-metric="dune" aria-pressed="true">Dune foot</button>
+      <button type="button" data-metric="shore" aria-pressed="false">Shoreline</button>
+    </div>
+    <label class="pick">Transect <select id="tr"></select></label>
+  </div>
+
+  <figure class="map card">
+    <figcaption><strong id="map-title"></strong><span id="map-sub"></span></figcaption>
+    <div id="map" class="plot"></div>
+    <div class="ramp"><span>Retreat 50 m or more</span><i id="ramp"></i><span>Advance 50 m or more</span></div>
+  </figure>
+
+  <div class="stops" role="group" aria-label="Places to look">
+    <button type="button" data-stop="77"><b>T77, starved west</b><span>Next to the jetty. Shoreline and dune both retreat.</span></button>
+    <button type="button" data-stop="66"><b>T66, the hotspot</b><span>The modelled dune retreats while the beach holds its position.</span></button>
+    <button type="button" data-stop="58"><b>T58, paper Figure 11</b><span>The station used to compare model and satellite.</span></button>
+    <button type="button" data-stop="14"><b>T14, overwash spit</b><span>Low dunes. Water passes over the crest and the spit grows.</span></button>
+  </div>
+
+  <div class="two">
+    <figure class="card">
+      <figcaption><strong>Every transect, every day</strong><span id="heat-sub"></span></figcaption>
+      <div id="heat" class="plot"></div>
+    </figure>
+    <figure class="card">
+      <figcaption><strong id="series-title"></strong><span>Line: model. Circles: satellite positions, with one constant offset per transect removed. Shaded: storms.</span></figcaption>
+      <div id="series" class="plot"></div>
+    </figure>
+  </div>
+
+  <figure class="card">
+    <figcaption><strong>Where the sand came from</strong><span id="budget-sub"></span></figcaption>
+    <ul class="legend" id="budget-legend"></ul>
+    <div id="budget" class="plot"></div>
+    <p class="note">Alongshore drift sets the regional pattern: loss in the west, gain in the east. Dune sand offsets part of the loss through the centre-west. Transects 80–85 sit behind a revetment, so change there is a model artefact.</p>
+  </figure>
+
+  <details class="data"><summary>Transect data table</summary>
+    <p><button id="csv" class="btn" type="button">Download CSV</button></p>
+    <div class="scroll"><table id="table"></table></div>
+  </details>
+</section>
+
+<section id="exchange" class="wrap" aria-labelledby="h-ex">
+  <h2 id="h-ex">Make the model's dune easier to erode, and its beach grows</h2>
+  <p class="lede">The impact coefficient C<sub>s</sub> controls how much dune each wave removes. We ran the same two years of storms with five values. Only the dune's response was changed.</p>
+  <div class="two wide-left">
+    <figure class="card">
+      <figcaption><strong>Average change in the hotspot, T42–T77</strong><span>November 2009 to November 2011, metres. Pick a column.</span></figcaption>
+      <div id="cs" class="plot"></div>
+    </figure>
+    <div class="readout" aria-live="polite">
+      <p class="k">C<sub>s</sub> = <b id="cs-v"></b> <span id="cs-tag"></span></p>
+      <dl>
+        <div><dt>Dune foot</dt><dd id="cs-d"></dd></div>
+        <div><dt>Shoreline</dt><dd id="cs-s"></dd></div>
+      </dl>
+      <p id="cs-text"></p>
+    </div>
+  </div>
+  <figure class="card">
+    <figcaption><strong>Shoreline change from the jetty to T38</strong><span id="csl-sub"></span></figcaption>
+    <ul class="legend" id="csl-legend"></ul>
+    <div id="csl" class="plot"></div>
+    <p class="note">The eastern spit is left out because its dunes are low and overwash dominates. There, the highest C<sub>s</sub> produces more than 400 m of growth, which is not realistic.</p>
+  </figure>
+  <p class="body">For managers this cuts both ways. A dune that is free to erode buffers the beach in front of it. Fix that dune in place, and the beach loses a source of sand.</p>
+</section>
+
+<section id="lab" class="wrap" aria-labelledby="h-lab">
+  <h2 id="h-lab">Storm lab</h2>
+  <p class="lede">Send one storm at one dune profile. This runs the paper's dune equations in your browser.</p>
+  <div class="lab">
+    <form id="lab-form" class="card">
+      <fieldset><legend>Storm</legend>
+        <label>Wave height <output></output><input type="range" name="hs" min="0.5" max="5" step="0.1" value="3" data-u="m"></label>
+        <label>Wave period <output></output><input type="range" name="tp" min="5" max="18" step="0.5" value="9" data-u="s"></label>
+        <label>Water level (tide and surge) <output></output><input type="range" name="swl" min="-1" max="2.5" step="0.1" value="0.8" data-u="m"></label>
+        <label>Duration <output></output><input type="range" name="dur" min="1" max="60" step="1" value="12" data-u="h"></label>
+      </fieldset>
+      <fieldset><legend>Beach and dune</legend>
+        <label>Beach width <output></output><input type="range" name="wb" min="20" max="100" step="1" value="42" data-u="m"></label>
+        <label>Dune foot height <output></output><input type="range" name="foot" min="1" max="4.5" step="0.1" value="2.8" data-u="m"></label>
+        <label>Dune crest height <output></output><input type="range" name="crest" min="2" max="7" step="0.1" value="5.6" data-u="m"></label>
+      </fieldset>
+      <button class="btn" type="reset">Reset to hotspot values</button>
+    </form>
+    <figure class="card">
+      <figcaption><strong id="lab-regime"></strong><span id="lab-why"></span></figcaption>
+      <div id="profile" class="plot"></div>
+      <dl class="stats">
+        <div><dt>Highest water reach</dt><dd id="l-twl"></dd></div>
+        <div><dt>Dune retreat</dt><dd id="l-ret"></dd></div>
+        <div><dt>Sand to the beach</dt><dd id="l-qs"></dd></div>
+        <div><dt>Sand washed over</dt><dd id="l-ql"></dd></div>
+      </dl>
+    </figure>
+  </div>
+  <p class="note">Runup follows Stockdon et al. (2006), multiplied by 2.0 as in the paper's setup. Erosion and overwash follow Larson et al. (2016) with C<sub>s</sub> = 7.5 × 10⁻⁵. Waves arrive head-on and conditions stay constant for the whole storm, so results are higher than for a real storm with a tide and a short peak. Wind recovery is left out.</p>
+</section>
+
+<section id="drivers" class="wrap" aria-labelledby="h-dr">
+  <h2 id="h-dr">Long storms matter more than their angle</h2>
+  <p class="lede">Across all storms and transects, dune retreat follows how much sand the waves removed and how long they kept going. Wave direction and beach width before the storm say almost nothing.</p>
+  <div class="two">
+    <div class="card">
+      <table class="drv" id="drv"><caption>Correlation with dune retreat. Pick a row to plot it.</caption>
+        <thead><tr><th scope="col">Predictor</th><th scope="col"><span class="sr">Strength</span></th><th scope="col">Paper</th><th scope="col">Replay</th></tr></thead><tbody></tbody></table>
+      <p class="note">For water level and wave height the paper gives no value in the text. It calls water level weak, and wave height weaker than duration. The link with removed sand is partly built into the model, because retreat is computed from it.</p>
+    </div>
+    <figure class="card">
+      <figcaption><strong id="sc-title"></strong><span>Each dot is one storm at one transect, from the replay.</span></figcaption>
+      <div id="scatter" class="plot"></div>
+    </figure>
+  </div>
+</section>
+
+<section id="validation" class="wrap" aria-labelledby="h-val">
+  <h2 id="h-val">What the model gets right, and what it misses</h2>
+  <p class="lede">The model finds the regional pattern measured by LiDAR, with loss in the west and gain in the east. It exaggerates the size of both. In the hotspot, T42–T77, the modelled beach ends 1 m landward of its 2009 position on average. LiDAR measured 8 m, so the model probably overstates how well the dune sand protects the beach there.</p>
+  <figure class="card">
+    <figcaption><strong>Net shoreline change, November 2009 to November 2011</strong><span>Metres per transect. Positive is seaward.</span></figcaption>
+    <ul class="legend" id="val-legend"></ul>
+    <div id="val" class="plot"></div>
+  </figure>
+  <div class="scroll"><table class="plain">
+    <caption>Scores reported in the paper</caption>
+    <thead><tr><th scope="col">Comparison</th><th scope="col">Result</th><th scope="col">Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Net shoreline change against LiDAR</td><td>RMSE 26.38 m</td><td>Mean modelled change of 15.54 m, against 2.24 m measured</td></tr>
+      <tr><td>Shoreline at T58 against satellite</td><td>R² = 0.20, RMSE 7.40 m</td><td>Moderate: trend and storm timing are captured</td></tr>
+      <tr><td>Dune foot at T58 against satellite</td><td>R² = −3.33, r = 0.24</td><td>Poor: the retreat trend is there, the size is not</td></tr>
+    </tbody></table></div>
+  <p class="body">Some of the dune mismatch comes from the observations. The satellite tracks the edge of vegetation, which can lag behind the dune foot after a storm.</p>
+</section>
+
+<section id="paper" class="wrap" aria-labelledby="h-pa">
+  <h2 id="h-pa">Paper, method and data</h2>
+  <div class="two">
+    <div class="body">
+      <h3>How the model is built</h3>
+      <ol class="chain">
+        <li><b>Offshore waves.</b> ERA5 hourly waves, corrected against the Faro buoy.</li>
+        <li><b>Nearshore waves.</b> SnapWave carries them to 26 points about 400 m from the shore.</li>
+        <li><b>Shoreline.</b> ShorelineS moves sand alongshore between 85 transects, 100 m apart.</li>
+        <li><b>Dune.</b> Waves that reach the dune foot erode it. That sand goes to the beach, or over the crest.</li>
+        <li><b>Checks.</b> LiDAR from 2009 and 2011, plus satellite shorelines and vegetation lines.</li>
+      </ol>
+      <h3>About the data on this page</h3>
+      <p>The saved MATLAB output of the published run stops in March 2010. The charts here use a full-length replay of the same configuration in Python. Its net shoreline change is 14.6 m (15.54 m in the paper), and its RMSE against LiDAR is 27.3 m (26.38 m in the paper). Over the four months that both runs cover, their net shoreline changes agree with r = 0.99 and an RMSE of 2.3 m.</p>
+      <p>The paper counts 31 storms in the offshore record. Applying the same rule to the wave series that drives the dune in the replay gives 18, and those are the storms marked here.</p>
+    </div>
+    <div class="body">
+      <h3>Cite the paper</h3>
+      <blockquote id="cite">Dabu, R., Roelvink, D., Garzon, J., and van Dongeren, A.: Alongshore Varying Dune Retreat at a Barrier Island, EGUsphere [preprint], https://doi.org/10.5194/egusphere-2025-2384, 2025.</blockquote>
+      <p><button id="copy" class="btn" type="button">Copy citation</button> <a class="btn" href="https://doi.org/10.5194/egusphere-2025-2384">Read the preprint</a></p>
+      <h3>Credits</h3>
+      <p>The LiDAR surveys were provided by the Portuguese Environment Agency and the University of Algarve, and the buoy data by Instituto Hidrográfico. Waves come from ERA5 (ECMWF), and satellite positions from Landsat through CoastSat. The research was supported by the CoastHazar Erasmus+ Program.</p>
+      <p>Models: <a href="https://doi.org/10.3389/fmars.2020.00535">ShorelineS</a> (Roelvink et al., 2020) and <a href="https://doi.org/10.5194/gmd-18-9469-2025">SnapWave</a> (Roelvink et al., 2025).</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="tip" role="status" hidden></div>
+<noscript><p class="wrap">The charts on this page need JavaScript. The full results are in the <a href="https://doi.org/10.5194/egusphere-2025-2384">preprint</a>.</p></noscript>
+<script src="data/culatra.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
