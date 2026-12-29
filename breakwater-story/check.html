@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Formula check</title>
+<style>body{font:16px/1.5 Barlow,system-ui,sans-serif;margin:24px;max-width:760px;color:#0b2a2e;background:#fff}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #cfdedb}</style>
+<h1>Formula check</h1><p>Each JavaScript result against the value printed in the original SMath worksheet. Tolerance 0.5%.</p>
+<table><thead><tr><th>Quantity<th>Worksheet<th>This site<th>Result</thead><tbody id="b"></tbody></table><p id="s"></p>
+<script src="calc.js"></script><script>
+const a=armour(MARCH),b=armour(MAY),f=wallForce({Hs:4.56,T:12.3854}),m=wallForce({Hs:5.97,T:11.2394});
+const rows=[['Armour D50, March (m)',1.45,a.D50],['Armour mass, March (kg)',8049.15,a.M50],['Breaker parameter, March',3.6236,a.xi],['Critical breaker parameter, March',3.9786,a.xiCr],['Waves in storm, March',871.99,a.N],
+['Armour D50, May (m)',1.4729,b.D50],['Armour mass, May (kg)',8435.35,b.M50],['Critical breaker parameter, May',3.8365,b.xiCr],
+['Freeboard, plunging (m)',11.8711,freeboard({Hs:4.56,eq:'plunging'})],['Freeboard, surging (m)',6.8951,freeboard({Hs:4.56,eq:'surging'})],
+['Wall force, March (N/m)',218250,f.F],['Wall moment, March (N)',853940,f.M],['Wall force, May (N/m)',327130,m.F],['Wall moment, May (N)',1278600,m.M],
+['Toe wave height, 500 years (m)',4.55507,toeHs(500)]];
+let bad=0;document.getElementById('b').innerHTML=rows.map(([n,w,v])=>{const ok=Math.abs(v/w-1)<.005;bad+=!ok;return `<tr><td>${n}<td>${w}<td>${+v.toPrecision(6)}<td>${ok?'Match':'DIFFERS'}`}).join('');
+document.getElementById('s').textContent=bad?bad+' of '+rows.length+' differ.':'All '+rows.length+' match.';
+</script></html>

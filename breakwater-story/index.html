@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Breakwater against the storm</title>
+<meta name="description" content="An interactive story about designing a rock breakwater for a 1-in-500-year storm. Change the waves, rock and wall height and see the design respond.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <canvas id="hero" role="img" aria-label="Animated cross-section of the breakwater: storm waves break on a rock slope with a concrete wall on top"></canvas>
+  <div class="hero-text">
+    <a class="back" href="../">← All projects</a>
+    <h1>Can this breakwater survive the storm?</h1>
+    <p>IHE-Port is a fictional harbour with a realistic problem: once in 500 years, 10-metre waves arrive from the north-east. This is how we designed the rock and concrete that stand in their way.</p>
+  </div>
+</header>
+
+<main>
+<section class="band" id="storm">
+  <div class="head">
+    <h2>The shallow seabed stops the biggest waves</h2>
+    <p>We started with the 20 worst storms in 50 years. Two kilometres out, their waves ranged from 6.5 to 8.3 m. We ran each one to the breakwater in SwanOne, and nearly all the difference disappeared: big waves break before they get there.</p>
+  </div>
+  <div class="split">
+    <div>
+      <div class="chart" id="slopegraph"></div>
+      <details><summary>Show the 20 storms as a table</summary><div class="scroll"><table id="stormTable"></table></div></details>
+    </div>
+    <div class="panel">
+      <h3>How rare a storm?</h3>
+      <div class="choices" id="years" role="group" aria-label="Return period"></div>
+      <dl class="figures">
+        <div><dt>2 km offshore</dt><dd id="yOff"></dd></div>
+        <div><dt>At the breakwater</dt><dd id="yToe"></dd></div>
+      </dl>
+      <p id="yText"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band deep" id="model">
+  <div class="head">
+    <h2>Watch the storm come ashore</h2>
+    <p>This is our XBeach model of the 500-year storm crossing 2.9 km of seabed. The pale band is the local wave height, drawn around the water level.</p>
+  </div>
+  <div class="chart tall"><canvas id="xb" role="img" aria-label="Animated XBeach result: wave height and seabed from 2.9 kilometres offshore to the breakwater"></canvas></div>
+  <div class="player">
+    <button id="play" type="button">Play</button>
+    <label for="xt" class="sr">Time in the storm</label>
+    <input id="xt" type="range" min="0" step="1">
+    <output id="xtime"></output>
+  </div>
+  <div class="choices" id="jumps" role="group" aria-label="Jump to a moment"></div>
+  <p class="note" id="xnote" aria-live="polite"></p>
+</section>
+
+<section class="band" id="rock">
+  <div class="head">
+    <h2>The rock has to weigh about 8 tonnes</h2>
+    <p>Rock armour works by weight. Too light, and waves pull stones out until the slope unravels. Van der Meer's formula gives the size that keeps damage within the Rock Manual limit.</p>
+  </div>
+  <div class="split wide">
+    <div class="scene"><canvas id="rockScene" role="img" aria-label="Breakwater cross-section with rocks drawn at the calculated size"></canvas></div>
+    <div class="panel">
+      <p class="big"><span id="rMass"></span><small id="rSize"></small></p>
+      <div class="choices" id="presets" role="group" aria-label="Design version"></div>
+      <div id="rockSliders"></div>
+      <p id="rText" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band pale" id="height">
+  <div class="head">
+    <h2>We made it higher than it needed to be</h2>
+    <p>The port allows 5 litres per second over each metre of wall. EurOtop gives two equations for that and the lower result applies. We sized the wall with the higher one, which put its top at +18 m.</p>
+  </div>
+  <div class="split wide">
+    <div class="scene"><canvas id="topScene" role="img" aria-label="Breakwater cross-section with adjustable height and overtopping spray"></canvas></div>
+    <div class="panel">
+      <p class="big"><span id="oQ"></span><small>over each metre of wall</small></p>
+      <div class="meter"><i id="oBar"></i><b></b></div>
+      <div class="meter-key"><span>0.001</span><span>limit 5</span><span>1,000 l/s</span></div>
+      <div id="topSliders"></div>
+      <p id="oText" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="wall">
+  <div class="head">
+    <h2>A 31% bigger wave pushes 50% harder</h2>
+    <p>In May we raised the design wave from 4.56 m to 5.97 m and recalculated the load on the concrete wall. Force grew much faster than wave height.</p>
+  </div>
+  <div class="bars" id="bars"></div>
+  <p class="note">Peak loads exceeded by 0.1% of waves, per metre of wall, from the Molines method. We did not check whether the wall slides or tips over: that needs the wall's weight, and it is the next calculation to do.</p>
+</section>
+
+<section class="band deep" id="lessons">
+  <div class="head"><h2>What we would change</h2></div>
+  <div class="lessons">
+    <div><h3>Test the assumptions, not just the wave</h3><p>May's larger wave seemed to need hardly any more rock. That result depends on a 1-hour storm. With March's 3-hour storm, longer wave period and tighter core, the same wave needs <strong id="lMass"></strong>.</p></div>
+    <div><h3>Check which equation governs</h3><p>Under EurOtop's lower-result rule, the original 4.56 m wave needs a top at <strong id="lTop"></strong>. The extra height later covered the bigger May wave, but it should be a decision, not a side effect.</p></div>
+    <div><h3>Don't trust a model past its limits</h3><p>XBeach dug a 15 m hole in front of the structure. We ran it with a sand bed, faster-than-real erosion and no rock layer to stop it. The next run should fix the bed or add that layer.</p></div>
+    <div><h3>Prove it in a flume</h3><p>The test flume makes waves up to 0.20 m, so a 10.08 m storm fits at a scale of 1:50. A 16-second wave becomes 2.3 seconds.</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <p><strong>Ronaldyn Dabu</strong>, with a project partner. Breakwater design exercise, IHE Delft, 2023.</p>
+  <p>Methods: SwanOne, XBeach, SMath, the Rock Manual, EurOtop 2016, Van der Meer, Molines and Medina. The site's formulas are <a href="check.html">checked against the original worksheets</a>.</p>
+  <p>Cross-sections use the worksheet levels, with rock drawn at calculated size. The moving water is an illustration. This is coursework, not a design to build from.</p>
+</footer>
+
+<script src="calc.js"></script>
+<script src="xbeach-data.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
