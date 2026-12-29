@@ -33,13 +33,14 @@ p{margin:0 0 14px}a{color:var(--go)}
 .profiles{font-size:17px;margin-top:10px}
 .links .go{background:var(--go);color:var(--goink);text-decoration:none;padding:10px 18px;border-radius:6px}
 a:focus-visible{outline:3px solid var(--go);outline-offset:3px}
-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 32px}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px 32px}
 article{display:grid;gap:18px;align-content:start}
 .lead{grid-column:1/-1;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px;align-items:center}
 .lead h2{font-size:34px}
 footer{border-top:1px solid var(--line);margin-top:72px}
 footer .in{padding-top:28px;padding-bottom:48px}footer p{margin:0}
-@media(max-width:760px){header .in{padding-top:36px;padding-bottom:28px}main,.lead{grid-template-columns:minmax(0,1fr)}.lead{gap:18px}.lead h2{font-size:27px}}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}article:not(.lead){grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:center}}
+@media(max-width:760px){header .in{padding-top:36px;padding-bottom:28px}main,.lead,article:not(.lead){grid-template-columns:minmax(0,1fr)}article:not(.lead){gap:18px}.lead{gap:18px}.lead h2{font-size:27px}}
 </style>
 </head>
 <body>
@@ -59,6 +60,16 @@ footer .in{padding-top:28px;padding-bottom:48px}footer p{margin:0}
 <p>How well can a wave model reproduce a major cyclone? This interactive map plays 80 hours of modelled waves across the Mozambique Channel, checks them against 820 satellite measurements and compares three alternative storms.</p>
 <p class="tools">Delft3D-WAVE (SWAN), satellite altimetry, JavaScript. Builds on a 2023 group project.</p>
 <p class="links"><a class="go" href="https://ronaldyn.github.io/cyclone-idai-wave-lab/">Open the wave lab</a><a href="https://github.com/ronaldyn/cyclone-idai-wave-lab">View on GitHub</a></p>
+</div>
+</article>
+
+<article>
+<a class="pic" href="beira-dune-erosion/" tabindex="-1"><img src="images/beira-dune-erosion.jpg" width="1120" height="800" alt="Modelled flooding at Beira's seafront, with the sea breaking through two gaps in the dune"></a>
+<div>
+<h2>Beira dune erosion study</h2>
+<p>Where would Cyclone Idai break through Beira's dunes? In this two-hour storm simulation, crests above 5.5 m barely moved, while lower sections failed and the flooded land grew from 8 to about 50 hectares.</p>
+<p class="tools">XBeach, sediment transport, JavaScript. Model run from 2023.</p>
+<p class="links"><a class="go" href="beira-dune-erosion/">Open the dune study</a><a href="https://github.com/ronaldyn/ronaldyn.github.io/tree/main/beira-dune-erosion">View on GitHub</a></p>
 </div>
 </article>
 
