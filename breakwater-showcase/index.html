@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Will the wall hold? A breakwater against a solitary wave</title>
+<meta name="description" content="An interactive look at a numerical wave flume: one solitary wave, 50 metres of water, and a rubble-mound breakwater. Driven by real IH2VOF simulation results.">
+<meta property="og:title" content="Will the wall hold?">
+<meta property="og:description" content="Send a simulated wave at a breakwater and see what happens.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 28 14 8h6l10 20z' fill='%23173640'/><path d='M14 2h4v8h-4z' fill='%23e2572b'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap" style="padding-top:1.25rem;font-size:1rem"><a href="../">← All projects</a></div>
+  <div class="wrap hero-head">
+    <h1>Will the wall hold?</h1>
+    <div>
+      <p>One wave. Fifty metres of open water. A breakwater at the far end. I simulated the collision, and every movement you see here comes from the results.</p>
+      <button id="send" class="btn">Send the wave</button>
+    </div>
+  </div>
+  <div class="stage">
+    <canvas id="heroCanvas" role="img" aria-label="Animated cross-section of the wave travelling along the flume and climbing the breakwater"></canvas>
+    <p id="heroStatus" class="status" aria-live="polite"></p>
+    <p id="heroScale" class="scale"></p>
+  </div>
+</header>
+
+<main>
+<section class="wrap" id="impact">
+  <h2>Ten seconds at the wall</h2>
+  <p class="lede">Drag through the impact. The wave slows, stacks up against the slope and soaks into the stone. It stops climbing 29.1 seconds in, then drains back out to sea.</p>
+
+  <div class="panel">
+    <div class="controls">
+      <div class="seg" role="group" aria-label="What to show in the water">
+        <button data-mode="water" aria-pressed="true">Water</button>
+        <button data-mode="u" aria-pressed="false">Velocity</button>
+        <button data-mode="p" aria-pressed="false">Pressure</button>
+      </div>
+      <div id="legend" class="legend" hidden><span id="legLo"></span><i id="legBar"></i><span id="legHi"></span></div>
+    </div>
+    <div class="labbox">
+      <canvas id="labCanvas" role="img" aria-label="Close-up of the wave on the breakwater"></canvas>
+      <div id="labTip" class="tip" hidden></div>
+    </div>
+    <div class="scrub">
+      <button id="labPlay" class="btn small">Play</button>
+      <input id="labTime" type="range" min="255" max="375" value="282" aria-label="Simulation time">
+    </div>
+    <dl class="reads">
+      <div><dt>Time</dt><dd id="rT"></dd></div>
+      <div><dt>Highest water on the slope</dt><dd id="rH"></dd></div>
+      <div><dt>Left before the wall top</dt><dd id="rM"></dd></div>
+    </dl>
+  </div>
+
+  <figure>
+    <figcaption>Highest water on the slope, in metres above the bed</figcaption>
+    <canvas id="runChart" class="chart" role="img" aria-label="Line chart: highest water rises from 0.21 metres to a peak of 0.36 metres at 29.1 seconds, below the wall top at 0.457 metres"></canvas>
+    <p class="note">The line settles near 0.29 m rather than returning to still water because a thin film stays trapped in the stone.</p>
+  </figure>
+</section>
+
+<section class="band" id="layers">
+  <div class="wrap">
+    <h2>Built in layers, on purpose</h2>
+    <p class="lede">A smooth wall would throw the wave back. This one makes it work its way through stone first. Pick a part.</p>
+    <canvas id="layerCanvas" role="img" aria-label="Cross-section of the breakwater with the selected part highlighted"></canvas>
+    <div class="parts" id="parts" role="group" aria-label="Breakwater parts"></div>
+    <div id="partText" class="parttext" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="wrap" id="yourturn">
+  <h2>How low would you dare to build it?</h2>
+  <p class="lede">Every centimetre of height costs stone and concrete. Set the height of the structure, make your call, then see where the water got to.</p>
+  <div class="split">
+    <canvas id="turnCanvas" role="img" aria-label="Breakwater drawn at the height you choose"></canvas>
+    <div>
+      <label for="crest">Wall top: <strong id="crestV"></strong></label>
+      <input id="crest" type="range" min="26" max="50" step="0.5" value="38">
+      <div class="guess">
+        <button class="btn small" data-guess="1">It holds</button>
+        <button class="btn small alt" data-guess="0">Water gets over</button>
+      </div>
+      <p id="verdict" class="verdict" aria-live="polite"></p>
+      <p class="note">This compares your height with the water level from my one simulated design. It is not a new simulation: a different shape would change the run-up too.</p>
+    </div>
+  </div>
+
+  <h3>What it would mean at harbour size</h3>
+  <p>The flume is a small-scale world. Froude scaling turns it into a full-size one: lengths grow with the scale, times with its square root.</p>
+  <label for="scale">Scale: <strong id="scaleV"></strong></label>
+  <input id="scale" type="range" min="1" max="50" value="30">
+  <dl class="reads" id="scaled"></dl>
+  <p class="note">An illustration of the scaling law. The files do not record a design scale.</p>
+</section>
+
+<section class="band" id="proof">
+  <div class="wrap">
+    <h2>The whole experiment in one picture</h2>
+    <p class="lede">Read it upwards. Distance runs left to right and time runs bottom to top, so a moving wave draws a sloping line. The wave crosses, hits the breakwater, and a weaker one comes back.</p>
+    <figure>
+      <div class="xt"><canvas id="xtCanvas" role="img" aria-label="Water height along the flume over time, showing the incoming wave and its weaker reflection"></canvas><div id="xtTip" class="tip" hidden></div></div>
+      <figcaption>Water above still level: <i class="xtbar"></i> 0 to 8 cm. Dashed line: speed predicted by solitary wave theory.</figcaption>
+    </figure>
+    <div class="facts">
+      <p><strong>1.67 m/s</strong> measured from the simulated crest between 8 and 27 seconds. Theory, √(g(h+H)), gives 1.68. They agree to within 1%.</p>
+      <p><strong>About half</strong> the wave’s height comes back as a reflection. The rest is lost to run-up and flow through the stone.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="method">
+  <h2>How I did it, and what it can’t tell you</h2>
+  <div class="cols">
+    <div>
+      <h3>The model</h3>
+      <ul>
+        <li>IH2VOF, a two-dimensional solver that tracks the water surface and models flow through porous stone.</li>
+        <li>A 50 m × 1 m flume with 5 cm × 1 cm cells: 50,000 in total.</li>
+        <li>A solitary wave made with Boussinesq theory, a standard stand-in for a tsunami-like wave.</li>
+        <li>80 simulated seconds, saved every 0.1 s. That is 4.7 GB of results, cut to 2.5 MB for this page.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>The limits</h3>
+      <ul>
+        <li>I asked for a 20 cm wave in 21.9 cm of water. That is above the usual breaking limit, and it fell to about 8 cm within the first 10 m. The breakwater faced the 8 cm wave.</li>
+        <li>One completed run of one design. It shows this wave was held, not that this is the best shape.</li>
+        <li>No turbulence model was used, and heights are only as fine as the 1 cm cells.</li>
+        <li>No comparison with a physical flume test.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <!-- EDIT ME: your name, role and context -->
+  <p>Simulation, analysis and page by <a href="https://github.com/ronaldyn">Ronaldyn Dabu van Broeckhuysen</a>.</p>
+  <p>Simulated with IH2VOF by <a href="https://ihcantabria.com">IHCantabria</a>, Universidad de Cantabria. This is an independent project and is not endorsed by them.</p>
+</footer>
+
+<script src="data/run.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
