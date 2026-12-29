@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyclone Idai wave lab</title>
+<meta name="claude:search" content="Animated storm map and model validation tool for Cyclone Idai. Switch between the original storm and three alternatives, play 80 hours of modelled waves and wind crossing the Mozambique Channel, view the seabed and nested model grids, then compare the model with satellite wave heights, adjust it with sliders or test your own data. A teal coastal engineering portfolio demo with a forecast-colored map, line chart and error bars.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--soft:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcdc,#3b3b3b);--mod:light-dark(#257de0,#338ced);--sat:light-dark(#f47230,#e76624);--old:light-dark(#8a8a8a,#8a8a8a);--sea:light-dark(#075b63,#07434a);--pale:light-dark(#e2f1f0,#12302f);--act:light-dark(#075b63,#7fd0cb);--on:light-dark(#fff,#0b2322)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk","Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.4vw,48px);padding-inline:max(5vw,16px)}.in{max-width:1240px;margin:auto}
+header{background:var(--sea);color:#fff}header p{max-width:66ch;margin:12px 0 0}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0;text-wrap:balance}h2{font-size:26px;line-height:1.2;margin:0 0 8px}
+p{max-width:68ch;margin:0 0 12px}small,.s{font-size:14px;color:var(--soft)}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button,select,input[type=number],input[type=text]{min-height:44px;border:1px solid var(--act);border-radius:6px;background:var(--bg);padding:8px 14px}
+button{color:var(--act);font-weight:600;cursor:pointer}button.go{background:var(--act);color:var(--on)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--sat);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{font-weight:600}
+.lab{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(0,1fr);gap:20px 40px;margin-top:16px}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px}.key i{display:inline-block;width:22px;border-top:3px solid;margin-right:6px;vertical-align:middle}
+#plot{position:relative}#svg{display:block;width:100%;height:clamp(280px,42vw,430px);touch-action:pan-y}#svg text{fill:var(--soft);font-size:13px}
+#tip{position:absolute;top:8px;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:14px;white-space:nowrap}
+.ctl{margin-bottom:16px}.ctl div{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;align-items:center}input[type=range]{width:100%;height:44px;accent-color:var(--act)}.ctl input[type=number]{padding:8px}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 0}dt{font-size:14px;color:var(--soft)}dd{margin:0;font-size:30px;font-weight:700;line-height:1.2}dd small{display:block;font-weight:400}
+.passes{background:var(--pale)}#wrows .p{grid-template-columns:minmax(0,1fr) auto}#wrows .p span:last-child{font-size:16px;text-align:right}
+.p{display:grid;grid-template-columns:130px minmax(0,1fr) 190px;gap:16px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;color:var(--ink);font-weight:400;padding:8px}
+.p[aria-pressed=true]{background:var(--bg)}.p b{font-weight:600}.p i{display:block;height:9px;border-radius:0 4px 4px 0;margin:2px 0;background:var(--old)}.p i+i{background:var(--mod)}.p span:last-child{font-size:14px;font-variant-numeric:tabular-nums}
+textarea{width:100%;height:240px;border:1px solid var(--act);border-radius:6px;background:var(--bg);padding:12px;font-family:ui-monospace,Consolas,monospace}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px}#msg{font-weight:600;min-height:1.6em;margin-top:10px}
+.file{position:relative;overflow:hidden;display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--act);border-radius:6px;color:var(--act);padding:8px 14px;cursor:pointer}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}.file:focus-within{outline:3px solid var(--sat)}
+li{margin-bottom:6px;max-width:66ch}ul{padding-left:20px;margin:0}
+@media(max-width:820px){.lab,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.p{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 12px}.p span:nth-child(2){grid-row:2;grid-column:1/3}.p span:last-child{text-align:right}dd{font-size:25px}}
+header .in>p{max-width:72ch}
+.show{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:20px 32px;margin-top:24px;align-items:start}
+#mapbox{position:relative;border-radius:6px;overflow:hidden;background:#0a2247}#map{display:block;width:100%;aspect-ratio:1.385;touch-action:pan-y;cursor:crosshair}
+#now{position:absolute;left:14px;bottom:10px;text-shadow:0 1px 4px #000;line-height:1.25;pointer-events:none}#now b{display:block;font-size:clamp(20px,2.6vw,30px)}
+#probe{position:absolute;background:#fff;color:#191919;border-radius:6px;padding:5px 9px;font-size:14px;pointer-events:none;width:max-content;max-width:190px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}.bar input{flex:1 1 180px;height:44px;accent-color:#fff}
+header button{background:transparent;color:#fff;border-color:#ffffff99}header .go{background:#fff;color:#075b63}
+#scen{margin:0 0 10px}#scen button[aria-pressed=true]{background:#fff;color:#075b63}
+#wsvg{display:block;width:100%;height:300px}#wsvg text{fill:var(--ink);font-size:14px}
+.steps{display:grid;gap:6px}.steps button{text-align:left;font-weight:400;border-color:transparent;padding:9px 14px;line-height:1.4}.steps b{display:block;font-size:18px}
+.steps button[aria-pressed=true]{background:#fff;color:#123}
+#scale{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px;margin-top:10px}#sw{flex:1 1 220px}#sw i{display:block;height:14px;border-radius:3px}#ticks{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;line-height:1.4}#ticks span{width:0;display:flex;justify-content:center;white-space:nowrap}#sw{margin-inline:6px 14px}#pal{border-color:#ffffff99;background:#fff;color:#123;padding:8px 10px}
+.how{background:var(--sea);color:#fff}.how dl{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:22px 36px}.how dt{color:#c6e6e4}.how dd{font-size:21px;line-height:1.3}.how dd small{color:#dff1f0;margin-top:3px}
+@media(max-width:820px){.show{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="band"><div class="in"><p style="margin:0 0 14px"><a href="../" style="color:inherit">← All projects</a></p><h1>Can you fix this cyclone wave model?</h1>
+<p>Watch the model’s version of Cyclone Idai cross the Mozambique Channel in March 2019. Then test it against satellites and try to correct it. A coastal modelling portfolio project by Ronaldyn Dabu van Broeckhuysen.</p>
+<div class="show"><div>
+<div class="bar" id="scen" role="group" aria-label="Choose a storm"><button data-c="base" aria-pressed="true">Original storm</button><button data-c="north" aria-pressed="false">100 km north</button><button data-c="south" aria-pressed="false">100 km south</button><button data-c="deeper" aria-pressed="false">Deeper pressure</button></div>
+<div id="mapbox"><canvas id="map" role="img" aria-label="Animated map of the Mozambique Channel showing modelled waves, wind, seabed depth, model grids and satellite tracks during Cyclone Idai."></canvas><div id="now"><b id="clock">12 March, 00:00</b><span id="peak">Loading the storm…</span></div><div id="probe" hidden></div></div>
+<div class="bar"><button class="go" id="play">Play</button><input type="range" id="time" min="0" max="79" step="0.1" value="30" aria-label="Storm time, in hours from 12 March"><button id="next">Next satellite pass</button><button id="zoom" aria-pressed="false">Zoom to Beira</button></div>
+<div id="scale"><span id="s0"></span><div id="sw"><i id="sb"></i><div id="ticks"></div></div><label for="pal">Colors</label><select id="pal"><option value="forecast">Forecast</option><option value="safe">Color-blind friendly</option><option value="blue">Ocean blues</option></select></div>
+</div><div class="steps" id="steps" role="group" aria-label="How the model works: choose a map layer">
+<button data-s="wind"><b>1. Wind drives the storm</b>A cyclone wind file gives the storm’s position and pressure every three hours.</button>
+<button data-s="depth"><b>2. The seabed shapes the waves</b>Depth controls how waves slow, bend and break near the coast.</button>
+<button data-s="grid"><b>3. Two grids share the work</b>The outer grid covers the channel at about 5.7 km. A finer one covers Beira at about 1.6 km. The dashed line is the coast in the outer grid, which is out of place.</button>
+<button data-s="waves"><b>4. The model builds the waves</b>SWAN calculates how waves grow, travel and break through 80 hourly maps. Near Beira, the map uses the finer grid.</button>
+<button data-s="sats"><b>5. Satellites check the answer</b>Seven passes measured real wave heights. The model is read at the same places and times.</button>
+</div></div></div></header>
+<main>
+<section class="band passes"><div class="in"><h2>What if the storm had been different?</h2>
+<p>At one point near Beira, moving the storm 100 km north cuts the highest waves from 5.4 m to 4.1 m, and moving it south cuts them to 3.4 m. Deeper pressure changes almost nothing, because that wind file has the same top wind speeds. Select a storm to see it on the map.</p>
+<div class="lab"><div><p class="s" style="margin:0">Modelled wave height near Beira (m)</p><svg id="wsvg" role="img" aria-label="Wave height near Beira over time for four storms. The rows beside it give the peak of each."></svg></div><div><div id="wrows"></div>
+<p class="s" style="margin-top:14px">The point is about 20 km from Beira, in 15 m of water, and the values come from the finer grid. These cases show waves only, not flooding from storm surge or rain. The original run was often too high, so compare the storms rather than relying on exact heights.</p></div></div></div></section>
+<section class="band"><div class="in">
+<div class="row"><div><label for="pass">Data shown</label><br><select id="pass"></select></div><button id="undo">Undo</button><button id="reset">Reset model</button><button id="see">See this pass on the map</button><button id="copy">Copy results</button><span id="copied" class="s" role="status"></span></div>
+<div class="lab"><div>
+<div class="key"><span><i style="color:var(--sat)"></i><span id="kobs">Satellite wave height (m)</span></span><span><i style="color:var(--mod)"></i>Model, adjusted</span><span><i style="color:var(--old);border-top-style:dashed"></i>Model, original</span></div>
+<div id="plot"><svg id="svg" tabindex="0" role="img" aria-label="Observed and modelled values. Use left and right arrow keys to read each sample."></svg><div id="tip" hidden></div></div>
+</div><div>
+<div class="ctl"><label for="kr">Multiply model by</label><div><input type="range" id="kr" min="0.3" max="2" step="0.01"><input type="number" id="kn" min="0.3" max="2" step="0.01" aria-label="Multiply model by, exact value"></div></div>
+<div class="ctl"><label for="or">Then add (<span class="unit">m</span>)</label><div><input type="range" id="or" min="-3" max="3" step="0.05"><input type="number" id="on" min="-3" max="3" step="0.05" aria-label="Then add, exact value"></div></div>
+<div class="row"><button class="go" id="fit">Best multiplier for this data</button><button id="fitall">Best multiplier for all 7 passes</button></div>
+<p class="s" style="margin-top:12px">This adjusts the results after the run. It does not rerun the wave model.</p>
+</div></div>
+<dl aria-live="polite"><div><dt>Bias (average error)</dt><dd id="bias"></dd></div><div><dt>RMSE (typical error)</dt><dd id="rmse"></dd></div><div><dt>Correlation (pattern match)</dt><dd id="cor"></dd></div></dl>
+</div></section>
+<section class="band passes"><div class="in"><h2>Now check the other passes</h2>
+<p>A correction that helps one pass can make another worse. Bars show RMSE: gray is the original model, blue is your adjusted one. Select a pass to view it.</p>
+<div id="rows"></div><p id="sum" style="margin-top:16px;font-weight:600"></p></div></section>
+<section class="band how"><div class="in"><h2>How the model was set up</h2>
+<dl><div><dt>Wave model</dt><dd>Delft3D-WAVE (SWAN)<small>Third-generation physics, run through time</small></dd></div>
+<div><dt>Outer grid</dt><dd>156 × 209 points<small>About 5.7 km apart, across the channel</small></dd></div>
+<div><dt>Nested grid</dt><dd>133 × 191 points<small>About 1.6 km apart, around Beira</small></dd></div>
+<div><dt>Simulation</dt><dd>12 to 15 March 2019<small>Hourly steps, starting at 00:00</small></dd></div>
+<div><dt>Wave directions</dt><dd>36<small>One every 10°, full circle</small></dd></div>
+<div><dt>Wave frequencies</dt><dd>24, from 0.05 to 1 Hz<small>Wave periods from 20 seconds to 1 second</small></dd></div>
+<div><dt>Energy losses</dt><dd>Whitecapping, breaking and seabed friction<small>Westhuysen whitecapping, breaking index 0.73, JONSWAP friction 0.067</small></dd></div>
+<div><dt>Satellites</dt><dd>CryoSat-2, Sentinel-3A and SARAL<small>820 measurements on seven passes</small></dd></div></dl>
+<p style="margin-top:24px"><b>How the match is scored.</b> At every satellite point, the model is interpolated in space and time. Bias is the average of model minus satellite. RMSE is the square root of the average squared error, so large misses count more.</p></div></section>
+<section class="band"><div class="in two"><div><h2>Test your own data</h2>
+<p>Paste two columns: observed, then modelled. Use it for waves, water levels, temperature or any paired values. Your data stays in your browser and nobody else’s view changes.</p>
+<div class="row" style="margin-bottom:12px"><div><label for="name">Name</label><br><input type="text" id="name" maxlength="40" value="My data"></div><div><label for="unit">Unit</label><br><input type="text" id="unit" maxlength="8" value="m" size="5"></div></div>
+<div class="row"><button class="go" id="use">Use this data</button><button id="load">Copy in the pass shown</button><label class="file">Open a CSV<input type="file" id="file" accept=".csv,.txt,text/csv,text/plain"></label></div>
+<p id="msg" role="status"></p></div>
+<div><label for="data">Observed, modelled</label><textarea id="data" spellcheck="false"></textarea></div></div></section>
+<section class="band passes"><div class="in two"><div><h2>What the errors suggest</h2><ul>
+<li><b>Too low at first.</b> The first pass came about 10 hours into the run, so waves may not have built up yet. An earlier start would test this.</li>
+<li><b>Too high near the peak.</b> The wind field or wind drag may be too strong. Checking the winds comes before tuning the drag.</li>
+<li><b>The biggest waves are untested.</b> The model reaches about 19 m near the storm’s eye, but no pass used here crossed that spot at the time. This comparison can’t confirm that figure.</li>
+<li><b>The outer grid’s seabed is misplaced.</b> Its coast near Beira sits roughly 70 km too far west, while the finer grid matches the real coast. The map uses the finer grid there. Realigning the outer seabed and rerunning the model comes first.</li>
+<li><b>Correct the cause, not the output.</b> A multiplier can lower the average error, but it can’t move waves to the right place.</li></ul></div>
+<div><h2>About the data</h2><p>The wave heights come from a nested Delft3D-WAVE (SWAN) model and satellite altimetry, compared in a 2023 group project on Beira, Mozambique. The course team supplied the base models, cyclone wind fields and satellite dataset.</p>
+<p>The map uses the saved model run, thinned to every second grid point for waves and every fourth for wind. The coastline is from Natural Earth. The three alternative storms are later runs of the same wave model setup, with only the wind file changed. No satellite can check them, because they never happened. The causes listed here are hypotheses, not proven findings.</p></div></div></section>
+</main>
+<script src="storm.js"></script><script src="coast.js"></script>
+<script>{
+const $=i=>document.getElementById(i),P=PASSES.map(p=>({...p,unit:'m',d:p.d.split(' ').map((r,i)=>[i+1,...r.split(',').map(Number)])}));
+const BASE={sel:3,k:1,o:0,name:'My data',unit:'m',text:'',own:''},KEY='idai-lab';
+let S={...BASE},hist=[],own=null,hi=-1,live=null;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),r2=v=>Math.round(v*100)/100;
+const f=v=>{const t=Math.abs(v).toFixed(2);return (v<0&&+t?'−':'')+t},sg=v=>(v>0&&v.toFixed(2)!=='0.00'?'+':'')+f(v);
+const cur=()=>S.sel===7&&own?own:P[S.sel]||P[3];
+function stats(d,k,o){const n=d.length;let e=0,q=0,a=0,b=0;for(const[,m,s]of d){const x=m*k+o-s;e+=x;q+=x*x;a+=m;b+=s}
+ a/=n;b/=n;let u=0,v=0,w=0;for(const[,m,s]of d){u+=(m-a)*(s-b);v+=(m-a)**2;w+=(s-b)**2}
+ return{n,bias:e/n,rmse:Math.sqrt(q/n),r:v>1e-12&&w>1e-12?u/Math.sqrt(v*w):NaN}}
+function fit(d){let a=0,b=0;for(const[,m,s]of d){a+=m*s;b+=m*m}return b?r2(clamp(a/b,.3,2)):1}
+function parse(t){const d=[],bad=[];t.split(/\r?\n/).forEach((l,i)=>{l=l.trim();if(!l)return;const c=l.split(/[,;\t ]+/).filter(Boolean),v=c.map(Number);
+ if(c.length===2&&v.every(Number.isFinite))d.push([d.length+1,v[1],v[0]]);else if(i||v.some(Number.isFinite))bad.push(i+1)});return{d,bad}}
+const ALL=P.flatMap(p=>p.d);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function push(){hist.push({k:S.k,o:S.o,sel:S.sel});if(hist.length>100)hist.shift()}
+function set(c){push();Object.assign(S,c);render()}
+function draw(){const p=cur(),d=p.d,W=$('svg').clientWidth,H=$('svg').clientHeight,L=44,R=10,T=14,B=38;if(!W)return;
+ let lo=0,top=0;for(const[,m,s]of d){const a=m*S.k+S.o;lo=Math.min(lo,m,s,a);top=Math.max(top,m,s,a)}
+ const raw=(top-lo||1)/5,g=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(x=>x*g).find(x=>x>=raw);lo=Math.floor(lo/st+1e-9)*st;top=Math.ceil(top/st-1e-9)*st;if(top===lo)top=lo+st;
+ const x0=d[0][0],x1=d[d.length-1][0],X=i=>L+(i-x0)/(x1-x0||1)*(W-L-R),Y=v=>T+(top-v)/(top-lo)*(H-T-B);
+ let h='';const dp=Math.max(0,-Math.floor(Math.log10(st)+1e-9));for(let v=lo;v<=top+st/2;v+=st)h+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(dp).replace('-','−')}</text>`;
+ const line=fn=>d.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(fn(q)).toFixed(1)).join('');
+ if(S.k!==1||S.o)h+=`<path d="${line(q=>q[1])}" fill="none" stroke="var(--old)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+ h+=`<path d="${line(q=>q[2])}" fill="none" stroke="var(--sat)" stroke-width="2" stroke-linejoin="round"/><path d="${line(q=>q[1]*S.k+S.o)}" fill="none" stroke="var(--mod)" stroke-width="2.5" stroke-linejoin="round"/>`;
+ h+=`<text x="${L}" y="${H-8}">${S.sel===7?'Sample number':'Position along the satellite track (sample number)'}</text><g id="hv"></g>`;
+ $('svg').innerHTML=h;live={d,X,Y,W,T,b:H-B};hover()}
+function hover(){const t=$('tip');if(hi<0||!live||hi>=live.d.length){t.hidden=true;if($('hv'))$('hv').innerHTML='';return}
+ const q=live.d[hi],a=q[1]*S.k+S.o,x=live.X(q[0]);
+ $('hv').innerHTML=`<line x1="${x}" x2="${x}" y1="${live.T}" y2="${live.b}" stroke="var(--soft)"/><circle cx="${x}" cy="${live.Y(q[2])}" r="4.5" fill="var(--sat)" stroke="var(--bg)" stroke-width="2"/><circle cx="${x}" cy="${live.Y(a)}" r="4.5" fill="var(--mod)" stroke="var(--bg)" stroke-width="2"/>`;
+ t.textContent=`Sample ${q[0]}: observed ${f(q[2])}, model ${f(a)}, error ${sg(a-q[2])} ${cur().unit}`;t.style.whiteSpace=live.W<420?'normal':'nowrap';t.hidden=false;t.style.left=clamp(x-t.offsetWidth/2,0,Math.max(0,live.W-t.offsetWidth))+'px'}
+function render(){const p=cur(),u=p.unit,a=stats(p.d,1,0),b=stats(p.d,S.k,S.o);
+ $('pass').replaceChildren(...[...P,...(own?[own]:[])].map((q,i)=>new Option(q.name,i,false,i===S.sel)));
+ for(const[i,v]of[['kr',S.k],['kn',S.k],['or',S.o],['on',S.o]])if(document.activeElement!==$(i)||+$(i).value!==v)$(i).value=v;
+ document.querySelectorAll('.unit').forEach(e=>e.textContent=u||'no unit');$('kobs').textContent=S.sel===7?'Observed'+(u?' ('+u+')':''):'Satellite wave height (m)';
+ const put=(id,v,was)=>{const s=document.createElement('small');s.textContent='Original: '+was;$(id).replaceChildren(v,s)};
+ put('bias',sg(b.bias)+' '+u,sg(a.bias)+' '+u);put('rmse',f(b.rmse)+' '+u,f(a.rmse)+' '+u);put('cor',isNaN(b.r)?'n/a':f(b.r),isNaN(a.r)?'n/a':f(a.r));
+ const st=P.map(q=>[stats(q.d,1,0),stats(q.d,S.k,S.o)]),mx=Math.max(...st.flat().map(q=>q.rmse));
+ const foc=document.activeElement?.dataset?.i;
+ $('rows').innerHTML=P.map((q,i)=>`<button class="p" data-i="${i}" aria-pressed="${i===S.sel}"><b>${q.name}</b><span><i style="width:${st[i][0].rmse/mx*100}%"></i><i style="width:${st[i][1].rmse/mx*100}%"></i></span><span>RMSE ${f(st[i][0].rmse)} → ${f(st[i][1].rmse)} m<br>Bias ${sg(st[i][1].bias)} m</span></button>`).join('');
+ if(foc!=null)$('rows').children[foc]?.focus({preventScroll:true});
+ const A=stats(ALL,1,0),Z=stats(ALL,S.k,S.o),up=st.filter(q=>q[1].rmse<q[0].rmse-.005).length,dn=st.filter(q=>q[1].rmse>q[0].rmse+.005).length;
+ $('sum').textContent=S.k===1&&!S.o?`Original model, all passes: RMSE ${f(A.rmse)} m and bias ${sg(A.bias)} m. Move a slider to compare.`:`Your correction: ${up} passes better, ${dn} worse. Overall RMSE ${f(A.rmse)} → ${f(Z.rmse)} m.`;
+ $('undo').disabled=!hist.length;$('see').hidden=S.sel===7;window.mapPass?.(S.sel);draw();save()}
+let from=null;const begin=()=>{from??={k:S.k,o:S.o,sel:S.sel}},end=()=>{if(from&&(from.k!==S.k||from.o!==S.o))hist.push(from);from=null;render()};
+for(const[i,key,a,b]of[['kr','k',.3,2],['kn','k',.3,2],['or','o',-3,3],['on','o',-3,3]]){
+ $(i).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!Number.isFinite(v)||v<a||v>b)return;begin();S[key]=r2(v);const o=$(i[0]+(i[1]==='r'?'n':'r'));o.value=S[key];render()});
+ $(i).addEventListener('change',()=>{const v=parseFloat($(i).value);if(Number.isFinite(v)){begin();S[key]=r2(clamp(v,a,b))}$(i).value=S[key];end()})}
+$('pass').onchange=e=>{hi=-1;set({sel:+e.target.value})};
+$('rows').onclick=e=>{const b=e.target.closest('button');if(b){hi=-1;set({sel:+b.dataset.i})}};
+$('undo').onclick=()=>{const h=hist.pop();if(h){Object.assign(S,h);if(S.sel===7&&!own)S.sel=3;hi=-1;render()}};
+$('see').onclick=()=>window.mapSee?.(S.sel);$('reset').onclick=()=>set({k:1,o:0});$('fit').onclick=()=>set({k:fit(cur().d),o:0});$('fitall').onclick=()=>set({k:fit(ALL),o:0});
+$('copy').onclick=async()=>{const p=cur(),b=stats(p.d,S.k,S.o),t=`${p.name}: model × ${S.k} ${S.o<0?'−':'+'} ${Math.abs(S.o)} ${p.unit}. Bias ${sg(b.bias)} ${p.unit}, RMSE ${f(b.rmse)} ${p.unit}, correlation ${isNaN(b.r)?'n/a':f(b.r)}, n = ${b.n}`;
+ try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied'}catch{$('copied').textContent=t}};
+function use(){const{d,bad}=parse($('data').value);if(bad.length){$('msg').textContent=`Line ${bad.slice(0,5).join(', ')}${bad.length>5?' and others':''} needs exactly two numbers. Use a decimal point, not a comma.`;return}
+ if(d.length<3||d.length>5000){$('msg').textContent=`Add between 3 and 5,000 rows. You have ${d.length}.`;return}
+ own={name:$('name').value.trim()||'My data',unit:$('unit').value.trim(),d};hi=-1;S.own=$('data').value;S.name=own.name;S.unit=own.unit;set({sel:7,k:1,o:0});$('msg').textContent=`${d.length} rows loaded.`;$('pass').scrollIntoView({block:'center'})}
+$('use').onclick=use;
+$('load').onclick=()=>{const p=cur();$('data').value='observed, modelled\n'+p.d.map(q=>q[2]+', '+q[1]).join('\n');$('name').value=S.sel===7?p.name:p.name+' (edited)';$('unit').value=p.unit;keep();$('msg').textContent='Edit any value, then select Use this data.'};
+$('file').onchange=async e=>{const x=e.target.files[0];e.target.value='';if(!x)return;if(x.size>1e6){$('msg').textContent='That file is over 1 MB. Use a smaller one.';return}$('data').value=await x.text();$('name').value=x.name.replace(/\.\w+$/,'').slice(0,40);keep();use()};
+const keep=()=>{S.text=$('data').value;S.name=$('name').value;S.unit=$('unit').value;save()};
+for(const i of['data','name','unit'])$(i).addEventListener('input',keep);
+$('svg').addEventListener('pointermove',e=>{if(!live)return;const x=e.clientX-$('svg').getBoundingClientRect().left;let b=0,m=1e9;live.d.forEach((q,i)=>{const z=Math.abs(live.X(q[0])-x);if(z<m){m=z;b=i}});hi=b;hover()});
+$('svg').addEventListener('pointerleave',()=>{hi=-1;hover()});$('svg').addEventListener('blur',()=>{hi=-1;hover()});
+$('svg').addEventListener('keydown',e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(s){e.preventDefault();hi=clamp(hi+s,0,live.d.length-1);hover()}});
+function start(x){let q=x?.S;if(!q)try{q=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(q&&typeof q==='object'){for(const k of['name','unit','text','own'])if(typeof q[k]==='string')S[k]=q[k];if(Number.isFinite(q.k))S.k=clamp(q.k,.3,2);if(Number.isFinite(q.o))S.o=clamp(q.o,-3,3);
+  if(S.own){const{d,bad}=parse(S.own);if(!bad.length&&d.length>2&&d.length<=5000)own={name:S.name||'My data',unit:S.unit,d}}
+  if(Number.isInteger(q.sel)&&q.sel>=0&&q.sel<(own?8:7))S.sel=q.sel}
+ $('name').value=S.name;$('unit').value=S.unit;$('data').value=S.text||'observed, modelled\n2.1, 1.8\n2.6, 2.4\n3.4, 3.7\n4.2, 4.9\n3.8, 4.4\n2.9, 3.1';
+ render();const ro=new ResizeObserver(draw);ro.observe($('svg'))}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));if(hot?.ready)hot.ready(start);else start(hot?.data);
+}</script>
+<script>{
+// Storm map: decodes storm.js, then draws the chosen layer for the chosen hour.
+const $=i=>document.getElementById(i),G=STORM,cv=$('map'),c=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FULL={x:33.5,y:-16.2,w:11.5,h:7.8},NEAR={x:33.5,y:-18.62,w:5.25,h:3.561};
+let W=0,H=0,t=30,play=!still,step='waves',view={...FULL},goal=FULL,sel=3,seen=true,last=0,ready=false,wave,wind,depth,peaks=[],mouse=null,parts=[],track=G.track,scen="base",asked="base";const got={};
+const lerp=(a,b,f)=>a+(b-a)*f,X=l=>(l-view.x)/view.w*W,Y=l=>(view.y-l)/view.h*H;
+const ramp=st=>v=>{let i=1;while(i<st.length-1&&v>st[i][0])i++;const[a,p]=st[i-1],[b,q]=st[i],f=Math.min(1,Math.max(0,(v-a)/(b-a)));return p.map((n,k)=>lerp(n,q[k],f))};
+// Wave colors, in metres. Edit or add a palette here; each stop is [height, [red, green, blue]].
+const PAL={forecast:[[0,[13,42,92]],[3,[24,104,184]],[6,[32,176,190]],[8,[92,192,92]],[10,[250,222,70]],[12.5,[242,130,34]],[15,[208,34,40]],[18,[122,20,110]]],
+ safe:[[0,[68,1,84]],[4.5,[59,82,139]],[9,[33,145,140]],[13.5,[94,201,98]],[18,[253,231,37]]],
+ blue:[[0,[8,29,68]],[5,[22,88,158]],[10,[72,162,214]],[14,[168,216,238]],[18,[255,255,255]]]};
+const DS=[[0,[176,232,214]],[7,[84,190,200]],[20,[28,120,176]],[40,[16,62,124]],[64,[7,24,62]]];
+let WS=PAL.forecast;try{const s=localStorage.getItem('idai-colors');if(PAL[s]){WS=PAL[s];$('pal').value=s}}catch{}
+const dc=ramp(DS),lut=()=>Array.from({length:256},(_,i)=>ramp(WS)(i/10));let LUT=lut();const css=(S,m)=>`linear-gradient(90deg,${S.map(([v,q])=>`rgb(${q}) ${v/m*100}%`)})`;
+async function unpack(s,frame){const b=Uint8Array.from(atob(s),q=>q.charCodeAt(0)),a=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());if(frame)for(let i=frame;i<a.length;i++)a[i]+=a[i-frame];return a}
+const mk=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+const[wt,wh,ww]=G.ws,[ut,uh,uw]=G.us,dx=(G.lon[1]-G.lon[0])/(G.nx-1),dy=(G.lat[1]-G.lat[0])/(G.ny-1);
+const sea=mk(ww,wh),bed=mk(G.nx,G.ny),trail=mk(1,1),sc=sea.getContext('2d'),si=sc.createImageData(ww,wh),tc=trail.getContext('2d');
+const place=(im,nx,ny,k)=>{const a=X(G.lon[0]-dx*k/2),b=Y(G.lat[1]+dy*k/2);c.drawImage(im,a,b,X(G.lon[0]+dx*k*(nx-.5))-a,Y(G.lat[1]-dy*k*(ny-.5))-b)};
+const COASTP=new Path2D(),MODELP=new Path2D();for(const r of COAST.land){r.forEach((q,i)=>COASTP[i?'lineTo':'moveTo'](...q));COASTP.closePath()}for(const r of COAST.model)r.forEach((q,i)=>MODELP[i?'lineTo':'moveTo'](...q));
+const onMap=p=>{const q=new Path2D();q.addPath(p,new DOMMatrix([X(1)-X(0),0,0,Y(1)-Y(0),X(0),Y(0)]));return q},isLand=(x,y)=>{c.save();c.resetTransform();const r=c.isPointInPath(COASTP,x,y);c.restore();return r};
+const deep=(x,y)=>depth[Math.min(G.ny-1,Math.max(0,Math.round((G.lat[1]-y)/dy)))*G.nx+Math.min(G.nx-1,Math.max(0,Math.round((x-G.lon[0])/dx)))];
+function blow(x,y){const p=Math.min(uw-1.001,Math.max(0,(x-G.lon[0])/dx/4)),q=Math.min(uh-1.001,Math.max(0,(G.lat[1]-y)/dy/4)),i=p|0,j=q|0,f=p-i,g=q-j,n=uw*uh,k=Math.min(ut-2,t|0),z=Math.min(1,t-k);
+ const at=o=>{const s=(m)=>{const b=m*2*n+o+j*uw+i;return lerp(lerp(wind[b],wind[b+1],f),lerp(wind[b+uw],wind[b+uw+1],f),g)};return lerp(s(k),s(k+1),z)/2};return[at(0),at(n)]}
+const hs=(x,y)=>{const i=Math.min(ww-1,Math.max(0,Math.round((x-G.lon[0])/dx/2))),j=Math.min(wh-1,Math.max(0,Math.round((G.lat[1]-y)/dy/2))),k=Math.min(wt-2,t|0),n=ww*wh;return lerp(wave[k*n+j*ww+i],wave[(k+1)*n+j*ww+i],Math.min(1,t-k))/10};
+const spawn=()=>({x:view.x+Math.random()*view.w,y:view.y-Math.random()*view.h,a:Math.random()*70});
+function flow(n,dt){tc.lineWidth=1.3*W/cv.clientWidth;tc.strokeStyle=step==='wind'?'rgba(255,255,255,.75)':'rgba(255,255,255,.5)';
+ const want=Math.round(cv.clientWidth*1.3);while(parts.length<want)parts.push(spawn());parts.length=want;
+ tc.beginPath();for(const p of parts)for(let k=0;k<n;k++){const[u,v]=blow(p.x,p.y),a=p.x,b=p.y,s=view.w*.00011*dt;p.x+=u*s;p.y+=v*s;tc.moveTo(X(a),Y(b));tc.lineTo(X(p.x),Y(p.y));
+  if((p.a+=dt)>70||p.x<view.x||p.x>view.x+view.w||p.y>view.y||p.y<view.y-view.h)Object.assign(p,spawn(),{a:0})}tc.stroke()}
+const text=(s,x,y,al='left',big)=>{c.font=`600 ${(big?16:14)*W/cv.clientWidth}px "Hanken Grotesk","Segoe UI",Arial,sans-serif`;c.textAlign=al;c.lineWidth=3*W/cv.clientWidth;c.strokeStyle='#041d22cc';c.lineJoin='round';c.strokeText(s,x,y);c.fillStyle='#fff';c.fillText(s,x,y)};
+const eye=(h,T=track)=>{let i=T.findIndex(r=>r[0]>h);if(i<1)i=T.length-1;const a=T[i-1],b=T[i],f=Math.min(1,(h-a[0])/(b[0]-a[0]));return[lerp(a[1],b[1],f),lerp(a[2],b[2],f)]};
+function draw(dt){if(!ready||!W)return;const u=W/cv.clientWidth;c.fillStyle='#0a2247';c.fillRect(0,0,W,H);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ if(step==='waves'||step==='sats'){const n=ww*wh,k=Math.min(wt-2,t|0),f=Math.min(1,t-k),d=si.data;for(let i=0;i<n;i++){const q=LUT[Math.round(lerp(wave[k*n+i],wave[(k+1)*n+i],f))],o=i*4;d[o]=q[0];d[o+1]=q[1];d[o+2]=q[2];d[o+3]=255}sc.putImageData(si,0,0);place(sea,ww,wh,2)}
+ if(step==='depth'||step==='grid')place(bed,G.nx,G.ny,1);
+ if(step==='wind'||step==='waves'){if(dt&&play&&!still){tc.globalCompositeOperation='destination-in';tc.fillStyle=`rgba(0,0,0,${.94**dt})`;tc.fillRect(0,0,W,H);tc.globalCompositeOperation='source-over';flow(1,dt)}else{tc.clearRect(0,0,W,H);flow(12,1)}c.drawImage(trail,0,0)}
+ {const q=onMap(COASTP);c.fillStyle='#707f52';c.fill(q);c.strokeStyle='#ecdcb0';c.lineWidth=1.8*u;c.lineJoin='round';c.stroke(q)}
+ if(step==='depth'||step==='grid'){c.setLineDash([6*u,4*u]);c.lineWidth=2*u;c.strokeStyle='#ffd34d';c.stroke(onMap(MODELP));c.setLineDash([]);if(view.w>9)text('Coast in the large grid',X(33.65),Y(-18.15))}
+ if(step==='grid'){c.lineWidth=.7*u;c.strokeStyle='rgba(255,255,255,.38)';c.beginPath();for(let i=0;i<G.nx;i+=4){const x=X(G.lon[0]+i*dx);c.moveTo(x,Y(G.lat[0]));c.lineTo(x,Y(G.lat[1]))}for(let i=0;i<G.ny;i+=4){const y=Y(G.lat[0]+i*dy);c.moveTo(X(G.lon[0]),y);c.lineTo(X(G.lon[1]),y)}c.stroke()}
+ if(step==='grid'||view.w<11){const[o,a,b]=G.nest,[m,n]=G.nestN,at=(f,g)=>[X(o[0]+(a[0]-o[0])*f+(b[0]-o[0])*g),Y(o[1]+(a[1]-o[1])*f+(b[1]-o[1])*g)];c.strokeStyle='#ff9a62';
+  if(step==='grid'){c.lineWidth=.6*u;c.beginPath();for(let i=0;i<m;i+=4){c.moveTo(...at(i/(m-1),0));c.lineTo(...at(i/(m-1),1))}for(let i=0;i<n;i+=4){c.moveTo(...at(0,i/(n-1)));c.lineTo(...at(1,i/(n-1)))}c.stroke()}
+  c.lineWidth=2*u;c.beginPath();for(const q of[[0,0],[1,0],[1,1],[0,1]])c.lineTo(...at(...q));c.closePath();c.stroke()}
+ if(step==='sats')PASSES.forEach((p,i)=>{const on=i===sel;c.beginPath();c.moveTo(X(p.a[0]),Y(p.a[1]));c.lineTo(X(p.b[0]),Y(p.b[1]));c.strokeStyle=on?'#0a1830':'rgba(10,24,48,.45)';c.lineWidth=(on?8:3.5)*u;c.stroke();c.strokeStyle=on?'#fff':'rgba(255,255,255,.7)';c.lineWidth=(on?4:1.5)*u;c.stroke();if(on){const x=(p.a[0]+p.b[0])/2,y=-21;const r=x>41;text(`${p.sat}, ${p.name}`,X(x)+(r?-14:14)*u,Y(y),r?'right':'left')}});
+ if(step!=='depth'&&step!=='grid'){if(track!==G.track&&scen!=='deeper'){c.setLineDash([3*u,6*u]);c.lineWidth=2.5*u;c.strokeStyle='#fff';c.beginPath();for(let h=0;h<80;h++){const e=eye(h,G.track);c.lineTo(X(e[0]),Y(e[1]))}c.stroke();c.setLineDash([]);const o=eye(20,G.track);text('Original path',X(o[0])+8*u,Y(o[1])+(scen==='north'?20:-12)*u)}
+  c.lineWidth=2*u;for(const[a,b,s]of[[0,t,'rgba(255,255,255,.75)'],[t,79,'rgba(255,255,255,.25)']]){c.strokeStyle=s;c.beginPath();for(let h=a;h<=b+.01;h+=1){const e=eye(Math.min(h,b));c.lineTo(X(e[0]),Y(e[1]))}c.stroke()}
+  const e=eye(t),x=X(e[0]),y=Y(e[1]);c.strokeStyle='#fff';c.fillStyle='#0a1830';c.lineWidth=2.5*u;c.beginPath();c.arc(x,y,6*u,0,7);c.fill();c.stroke();text('Eye',x+11*u,y-9*u)}
+ const B=[34.85,-19.83];c.fillStyle='#fff';c.beginPath();c.arc(X(B[0]),Y(B[1]),4*u,0,7);c.fill();X(B[0])>60*u?text('Beira',X(B[0])-9*u,Y(B[1])+5*u,'right',1):text('Beira',5*u,Y(B[1])+22*u,'left',1);
+ if(view.w>9){text('Mozambique',X(35.5),Y(-17.2),'center');text('Madagascar',X(44.92),Y(-22),'right')}
+ const mn=Math.round(t*60),k=Math.round(t);$('clock').textContent=`${12+Math.floor(mn/1440)} March, ${String(Math.floor(mn/60)%24).padStart(2,'0')}:${String(mn%60).padStart(2,'0')}`;$('peak').textContent=`Highest modelled wave: ${peaks[k].toFixed(1)} m`;$('time').value=t;const nl=$('wnow'),nx=$('wsvg')._x;if(nl){nl.setAttribute('x1',nx(t));nl.setAttribute('x2',nx(t))}tip()}
+function tip(){const p=$('probe');if(!mouse||!ready){p.hidden=true;return}const x=view.x+mouse[0]/cv.clientWidth*view.w,y=view.y-mouse[1]/cv.clientHeight*view.h,d=deep(x,y),v=blow(x,y);p.hidden=false;
+ p.textContent=d&&!isLand(x,y)?`Waves ${hs(x,y).toFixed(1)} m, wind ${Math.hypot(...v).toFixed(0)} m/s, depth ${Math.round(((d-1)/4)**2).toLocaleString('en')} m`:`Land, wind ${Math.hypot(...v).toFixed(0)} m/s`;
+ p.style.left=Math.min(mouse[0]+14,cv.clientWidth-p.offsetWidth-4)+'px';p.style.top=Math.max(4,mouse[1]-p.offsetHeight-10)+'px'}
+let raf=0;const kick=()=>{if(!raf&&seen){last=0;raf=requestAnimationFrame(tick)}};
+function tick(n){raf=0;const ms=last?Math.min(60,n-last):16;last=n;let mv=false;for(const k of['x','y','w','h']){const d=goal[k]-view[k];if(Math.abs(d)>.002){view[k]+=still?d:d*(1-.99**ms);mv=true}else view[k]=goal[k]}
+ if(mv)tc.clearRect(0,0,W,H);if(play){t+=ms/1000*3.2;if(t>79)t=0}draw(ms/16);if((play||mv)&&seen)raf=requestAnimationFrame(tick);else if(!play)draw(0)}
+const paint=()=>{$('play').textContent=play?'Pause':'Play';kick()};
+async function decode(d){const[w,v]=await Promise.all([unpack(d.wave,ww*wh),unpack(d.wind,2*uw*uh)]),pk=[];
+ for(let k=0;k<wt;k++){let m=0;for(let j=0;j<wh;j++)for(let i=0;i<ww;i++)if(depth[j*2*G.nx+i*2])m=Math.max(m,w[k*ww*wh+j*ww+i]);pk.push(m/10)}return{wave:w,wind:new Int8Array(v.buffer),peaks:pk,track:d.track}}
+async function storm(id){if(!ready||id===asked)return;asked=id;try{if(!got[id]){$('peak').textContent='Loading this storm…';if(!window.SCEN?.[id])await new Promise((ok,no)=>{const s=document.createElement('script');s.src=`storm-${id}.js`;s.onload=ok;s.onerror=no;document.head.append(s)});got[id]=await decode(SCEN[id])}}
+ catch(e){if(asked===id)asked=scen;$('peak').textContent='This storm could not load. Try again.';console.error(e);return}
+ if(asked!==id)return;({wave,wind,peaks,track}=got[id]);scen=id;parts=[];tc.clearRect(0,0,W,H);document.querySelectorAll('#scen button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===id));if(id!=='base'&&step==='sats')pick('waves');chart();kick()}
+function chart(){const v=$('wsvg'),w=v.clientWidth,e=v.clientHeight;if(!w)return;const L=30,R=8,T=12,B=30,all=WHATIF.map(q=>({...q,s:q.s[PT]})),top=Math.ceil(Math.max(...all.flatMap(q=>q.s))/2)*2,x=i=>L+i/79*(w-L-R),y=q=>T+(top-q)/top*(e-T-B);
+ let o='';for(let q=0;q<=top;q+=2)o+=`<line x1="${L}" x2="${w-R}" y1="${y(q)}" y2="${y(q)}" stroke="var(--line)"/><text x="${L-8}" y="${y(q)+5}" text-anchor="end">${q}</text>`;
+ for(const[i,d]of[[0,12],[24,13],[48,14],[72,15]])o+=`<text x="${x(i)}" y="${e-8}" text-anchor="${i===72?'middle':'start'}">${d} Mar</text>`;
+ const l=q=>q.s.map((n,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(n).toFixed(1)).join('');
+ for(const q of[...all].sort((a,b)=>(a.id===scen)-(b.id===scen))){const on=q.id===scen;o+=`<path d="${l(q)}" fill="none" stroke="var(${on?'--mod':'--old'})" stroke-width="${on?3:1.5}" ${q.id==='base'&&!on?'stroke-dasharray="6 4"':''}/>`;if(on){const m=Math.max(...q.s),i=q.s.indexOf(m);o+=`<circle cx="${x(i)}" cy="${y(m)}" r="5" fill="var(--mod)" stroke="var(--pale)" stroke-width="2"/>`}}
+ {const m=Math.max(...all[0].s);o+=`<text x="${x(all[0].s.indexOf(m))-12}" y="${y(m)+2}" text-anchor="end">Original storm</text>`}
+ o+=`<line id="wnow" y1="${T}" y2="${e-B}" stroke="var(--ink)" stroke-width="1"/>`;v.innerHTML=o;v._x=x;
+ const b0=Math.max(...all[0].s);
+ $('wrows').innerHTML=all.map(q=>{const m=Math.max(...q.s),i=q.s.indexOf(m),d=m-b0;return`<button class="p" data-c="${q.id}" aria-pressed="${q.id===scen}"><b>${q.name}</b><span><strong>${m.toFixed(1)} m</strong>${q.id==='base'?'':Math.abs(d)<.1?' (about the same)':` (${d<0?'−':'+'}${Math.abs(d).toFixed(1)})`}<br><small>${12+Math.floor(i/24)} March, ${String(i%24).padStart(2,'0')}:00</small></span></button>`}).join('')}
+const PT=0;
+function pick(s){if(s==='sats'&&asked!=='base')storm('base');step=s;tc.clearRect(0,0,W,H);document.querySelectorAll('#steps button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));const w=s==='waves'||s==='sats',d=s==='depth'||s==='grid';
+ $('s0').textContent=w?'Wave height (m)':d?'Depth (m)':'White streaks show wind direction and speed';$('sw').hidden=!w&&!d;$('sb').style.background=w?css(WS,18):css(DS,64);
+ $('ticks').innerHTML=(w?['0','3','6','9','12','15','18+']:['0','250','1,000','2,250','4,000']).map(q=>`<span>${q}</span>`).join('');kick()}
+function go(i,s){sel=i;t=PASSES[i].t;play=false;pick(s||'sats');paint()}
+$('play').onclick=()=>{play=!play;paint()};$('time').oninput=e=>{t=+e.target.value;play=false;paint()};
+$('next').onclick=()=>{let i=step==='sats'&&!play?(sel+1)%7:PASSES.findIndex(p=>p.t>t+.05);go(i<0?0:i)};
+$('scen').onclick=e=>{const b=e.target.closest('button');if(b)storm(b.dataset.c)};
+$('wrows').onclick=async e=>{const b=e.target.closest('button');if(b){const c=b.dataset.c;await storm(c);$('wrows').querySelector(`[data-c=${c}]`)?.focus({preventScroll:true})}};
+$('pal').onchange=e=>{WS=PAL[e.target.value];LUT=lut();try{localStorage.setItem('idai-colors',e.target.value)}catch{}if(step!=='waves'&&step!=='sats')pick('waves');else pick(step)};
+$('zoom').onclick=()=>{const z=goal===FULL;goal=z?NEAR:FULL;$('zoom').textContent=z?'Show whole channel':'Zoom to Beira';$('zoom').setAttribute('aria-pressed',z);kick()};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.s)};
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mouse=[e.clientX-r.left,e.clientY-r.top];tip()});cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();mouse=[e.clientX-r.left,e.clientY-r.top];tip()});cv.addEventListener('pointerleave',()=>{mouse=null;tip()});
+window.mapPass=i=>{if(i<7&&i!==sel){sel=i;kick()}};window.mapSee=i=>{goal=FULL;$('zoom').textContent='Zoom to Beira';$('zoom').setAttribute('aria-pressed',false);go(i);$('mapbox').scrollIntoView({block:'center',behavior:still?'auto':'smooth'})};
+const size=new ResizeObserver(()=>{const r=Math.min(2,devicePixelRatio||1);W=cv.width=trail.width=Math.round(cv.clientWidth*r);H=cv.height=trail.height=Math.round(cv.clientHeight*r);kick()});
+(async()=>{try{pick(step);depth=await unpack(G.depth);got.base=await decode(G);({wave,wind,peaks}=got.base);
+ const bc=bed.getContext('2d'),bi=bc.createImageData(G.nx,G.ny);
+ for(let i=0;i<depth.length;i++)bi.data.set([...dc(Math.max(0,(depth[i]-1)/4)),255],i*4);bc.putImageData(bi,0,0);
+ ready=true;size.observe(cv);const wro=new ResizeObserver(chart);wro.observe($('wsvg'));new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)kick()}).observe(cv);paint()}catch(e){$('peak').textContent='The map needs a newer browser. The tools below still work.';console.error(e)}})();
+}</script></body></html>
