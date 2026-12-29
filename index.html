@@ -33,7 +33,7 @@ p{margin:0 0 14px}a{color:var(--go)}
 .profiles{font-size:17px;margin-top:10px}
 .links .go{background:var(--go);color:var(--goink);text-decoration:none;padding:10px 18px;border-radius:6px}
 a:focus-visible{outline:3px solid var(--go);outline-offset:3px}
-main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px 32px}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 32px}
 article{display:grid;gap:18px;align-content:start}
 .lead{grid-column:1/-1;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px;align-items:center}
 .lead h2{font-size:34px}
@@ -90,6 +90,16 @@ footer .in{padding-top:28px;padding-bottom:48px}footer p{margin:0}
 <p>What limits the accuracy of simulated waves on Spain's north coast? Tested against two buoys, 10 well-chosen simulations did as well as 50. A more realistic wave spectrum cut the wave period bias at Santoña from 3.4 to 0.3 seconds.</p>
 <p class="tools">SWAN, statistical downscaling, buoy validation, C#. Extends a 2023 class experiment.</p>
 <p class="links"><a class="go" href="cantabria-waves/">Open the wave study</a><a href="https://github.com/ronaldyn/ronaldyn.github.io/tree/main/cantabria-waves">View on GitHub</a></p>
+</div>
+</article>
+
+<article>
+<a class="pic" href="breakwater-showcase/" tabindex="-1"><img src="images/breakwater-showcase.jpg" width="1120" height="800" alt="Cross-section of a simulated wave approaching a rubble-mound breakwater with a crown wall"></a>
+<div>
+<h2>Will the wall hold?</h2>
+<p>Can a breakwater stop a tsunami-like wave? In this simulated 50 m wave flume, the water climbed to 0.36 m and stopped about 10 cm below the top of the wall. The wave's speed matched theory to within 1%.</p>
+<p class="tools">IH2VOF, Perl, JavaScript. Independent project.</p>
+<p class="links"><a class="go" href="breakwater-showcase/">Open the wave test</a><a href="https://github.com/ronaldyn/ronaldyn.github.io/tree/main/breakwater-showcase">View on GitHub</a></p>
 </div>
 </article>
 

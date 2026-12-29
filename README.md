@@ -8,5 +8,6 @@
 | [Beira dune erosion study](https://ronaldyn.github.io/beira-dune-erosion/) | XBeach, sediment transport, JavaScript | [Folder](beira-dune-erosion) |
 | [Beira flood risk study](https://ronaldyn.github.io/beira-flood-risk/) | SFINCS, HydroMT, Delft-FIAT, TCWiSE, Python, MATLAB, QGIS | [Folder](beira-flood-risk) |
 | [Better inputs beat more simulations](https://ronaldyn.github.io/cantabria-waves/) | SWAN, statistical downscaling, buoy validation, C# | [Folder](cantabria-waves) |
+| [Will the wall hold?](https://ronaldyn.github.io/breakwater-showcase/) | IH2VOF, Perl, JavaScript | [Folder](breakwater-showcase) |
 
 To add a project, copy one `<article>` block in `index.html` and change its picture, text and links.
