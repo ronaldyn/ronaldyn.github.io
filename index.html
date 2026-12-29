@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ronaldyn Dabu van Broeckhuysen, coastal modelling</title>
+<meta name="description" content="Coastal modelling projects by Ronaldyn Dabu van Broeckhuysen: cyclone waves, flood risk and model validation.">
+<link rel="canonical" href="https://ronaldyn.github.io/">
+<!-- Picture preview when the link is shared on LinkedIn or in a chat -->
+<meta property="og:title" content="Ronaldyn Dabu van Broeckhuysen, coastal modelling">
+<meta property="og:description" content="Projects on cyclone waves, flood risk and model validation.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ronaldyn.github.io/">
+<meta property="og:image" content="https://ronaldyn.github.io/images/cyclone-idai.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#12282c;--soft:#4c6165;--line:#d5dfe0;--go:#075b61;--goink:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1c1f;--ink:#edf4f4;--soft:#a9bcbe;--line:#2c4145;--go:#8fd6d2;--goink:#0e1c1f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk","Segoe UI",Arial,sans-serif}
+.in{max-width:1160px;margin:auto;padding:0 24px}
+header .in{padding-top:56px;padding-bottom:40px}
+h1{font-size:clamp(34px,5vw,54px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+header p{font-size:20px;color:var(--soft);max-width:34em;margin:0}
+h2{font-size:25px;line-height:1.2;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 14px}a{color:var(--go)}
+.tools{color:var(--soft);font-size:15px}
+.pic{display:block;border-radius:8px;overflow:hidden}
+.pic img{display:block;width:100%;height:auto;aspect-ratio:7/5;object-fit:cover}
+.links{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:0}
+.links a{font-weight:600;padding:10px 0}
+.links .go{background:var(--go);color:var(--goink);text-decoration:none;padding:10px 18px;border-radius:6px}
+a:focus-visible{outline:3px solid var(--go);outline-offset:3px}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 32px}
+article{display:grid;gap:18px;align-content:start}
+.lead{grid-column:1/-1;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px;align-items:center}
+.lead h2{font-size:34px}
+footer{border-top:1px solid var(--line);margin-top:72px}
+footer .in{padding-top:28px;padding-bottom:48px}footer p{margin:0}
+@media(max-width:760px){header .in{padding-top:36px;padding-bottom:28px}main,.lead{grid-template-columns:minmax(0,1fr)}.lead{gap:18px}.lead h2{font-size:27px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>Ronaldyn Dabu van Broeckhuysen</h1>
+<p>I work with coastal models: waves, cyclones, flooding and how well the results match real measurements.</p>
+</div></header>
+
+<!-- To add a project: put a 7:5 picture in "images", copy one <article> block, and change its text and links. -->
+<main class="in">
+
+<article class="lead">
+<a class="pic" href="https://ronaldyn.github.io/cyclone-idai-wave-lab/" tabindex="-1"><img src="images/cyclone-idai.jpg" width="1238" height="887" alt="Map of modelled wave heights during Cyclone Idai, highest around the storm's eye near Beira"></a>
+<div>
+<h2>Cyclone Idai wave lab</h2>
+<p>How well can a wave model reproduce a major cyclone? This interactive map plays 80 hours of modelled waves across the Mozambique Channel, checks them against 820 satellite measurements and compares three alternative storms.</p>
+<p class="tools">Delft3D-WAVE (SWAN), satellite altimetry, JavaScript. Builds on a 2023 group project.</p>
+<p class="links"><a class="go" href="https://ronaldyn.github.io/cyclone-idai-wave-lab/">Open the wave lab</a><a href="https://github.com/ronaldyn/cyclone-idai-wave-lab">View on GitHub</a></p>
+</div>
+</article>
+
+<article>
+<a class="pic" href="beira-flood-risk/" tabindex="-1"><img src="images/beira-flood-risk.jpg" width="1128" height="806" alt="Flood map of Beira, split between existing defences on the left, mostly flooded, and a 7 metre sea wall on the right, mostly dry"></a>
+<div>
+<h2>Beira flood risk study</h2>
+<p>What would protect Beira from a 100-year cyclone at high tide? In the model, an unbroken 7 m sea wall cuts the number of people in the water from 237,000 to 2,900, but leaving a 77 m gap lets 14,000 back in.</p>
+<p class="tools">SFINCS, HydroMT, Delft-FIAT, TCWiSE, Python, MATLAB, QGIS. Individual course project, 2023.</p>
+<p class="links"><a class="go" href="beira-flood-risk/">Open the flood study</a><a href="https://github.com/ronaldyn/ronaldyn.github.io/tree/main/beira-flood-risk">View on GitHub</a></p>
+</div>
+</article>
+
+<article>
+<a class="pic" href="cantabria-waves/" tabindex="-1"><img src="images/cantabria-waves.jpg" width="1020" height="728" alt="Simulated wave height off the coast of Cantabria, with the Virgen del Mar and Santoña buoys marked"></a>
+<div>
+<h2>Better inputs beat more simulations</h2>
+<p>What limits the accuracy of simulated waves on Spain's north coast? Tested against two buoys, 10 well-chosen simulations did as well as 50. A more realistic wave spectrum cut the wave period bias at Santoña from 3.4 to 0.3 seconds.</p>
+<p class="tools">SWAN, statistical downscaling, buoy validation, C#. Extends a 2023 class experiment.</p>
+<p class="links"><a class="go" href="cantabria-waves/">Open the wave study</a><a href="https://github.com/ronaldyn/ronaldyn.github.io/tree/main/cantabria-waves">View on GitHub</a></p>
+</div>
+</article>
+
+</main>
+<footer><div class="in"><p>More on <a href="https://github.com/ronaldyn">github.com/ronaldyn</a></p></div></footer>
+</body>
+</html>
