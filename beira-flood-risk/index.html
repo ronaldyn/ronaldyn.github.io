@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beira flood risk study</title>
+<meta name="description" content="An interactive study of cyclone flooding in Beira, Mozambique, and the defences that could reduce it.">
+<meta name="claude:search" content="An interactive story of a modelled cyclone flood in Beira, Mozambique. Visitors step through six attempts to protect the city, see how many people each leaves in the water, change the map grid size, and compare other interventions such as raising floors. A slider tests wall height against each storm, including Cyclone Idai. Deep sea-teal bands with yellow accents. Also known as a flood map explorer, project demo or CV showcase.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a2226);--ink:light-dark(#0d2b30,#e8f1f0);--soft:light-dark(#47636a,#a9c2c3);--line:light-dark(#cbd9da,#2b4a4f);--bar:light-dark(#9db7ba,#54777c);--now:light-dark(#137a76,#fde725);--on:light-dark(#ffffff,#0d2b30);--mid:light-dark(#d9572f,#ff8a66);--sea:#0f3f47}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*,::before,::after{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Familjen Grotesk",system-ui,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(27px,3.2vw,38px)}h3{font-size:19px;line-height:1.25}
+p{margin:0;max-width:66ch}img,video{display:block;width:100%;height:auto}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.in{max-width:1240px;margin:auto;display:grid;gap:28px}
+.sea{background:var(--sea);color:#fff}.sea p{color:#d3e4e4}.sun{background:#fde725;color:#0d2b30}
+.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:center}
+.hero>div:first-child{display:grid;gap:20px}.tools{font-size:15px}
+.cmp{position:relative;touch-action:pan-y}.cmp img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x,50%))}
+.cmp i{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;margin-left:-1.5px;background:#fff;pointer-events:none}
+.cmp i::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:#fff;border:12px solid #0f3f47;outline:3px solid #fff}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.cmp:focus-within{outline:3px solid #fde725;outline-offset:3px}
+.cmp span{position:absolute;bottom:10px;padding:3px 10px;background:#0f3f47;color:#fff;font-size:15px;pointer-events:none}.cmp .l{left:10px}.cmp .r{right:10px}
+.key{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:10px}
+.key b{flex:1;height:10px;background:linear-gradient(90deg,#440154,#3b528b,#21918c,#5ec962,#fde725)}
+.lab{width:100%;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}.lab>div{display:grid;gap:18px}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--now);outline-offset:2px}
+canvas{display:block;width:100%;cursor:crosshair;touch-action:pan-y;background:#0f3f47}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;font-size:14px;color:var(--soft)}.read b{display:block;font:600 24px/1.2 "Familjen Grotesk",system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-height:44px;padding:0 14px;border:1px solid var(--line);background:none;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--now);color:var(--on);border-color:var(--now);font-weight:600}
+.pick button{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 72px;gap:12px;align-items:center;width:100%;min-height:46px;padding:4px 10px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:15px;line-height:1.25}
+.pick button:hover{background:color-mix(in srgb,var(--now) 10%,transparent)}.pick button[aria-pressed=true]{background:var(--now);color:var(--on);font-weight:600}
+.pick i{display:block;height:12px;width:max(var(--w),2px);background:var(--bar)}.pick [aria-pressed=true] i{background:currentColor}.pick em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.pick small{display:block;font-size:14px;font-weight:400;color:var(--soft)}.pick [aria-pressed=true] small{color:inherit}.nav{display:flex;gap:8px}.nav button{min-height:46px;padding:0 20px;border:0;background:var(--now);color:var(--on);font-weight:600}.nav button:disabled{opacity:.4;cursor:default}
+.said{border-top:3px solid var(--now);padding-top:14px;display:grid;gap:6px}.said .big{font-size:clamp(44px,5.4vw,68px)}
+.time{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}svg{display:block;width:100%;height:320px;overflow:visible}svg text{fill:#d3e4e4;font-size:14px}
+.opt{display:grid}.opt>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.5fr) minmax(0,.6fr);gap:6px 18px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.opt span:last-child{text-align:right;font-size:15px;color:var(--soft)}
+.floor{display:grid;gap:12px;border-top:3px solid var(--now);padding-top:16px}.floor input{width:100%;height:44px;accent-color:var(--now);margin:0}
+.storms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 36px}.storms>div{border-top:1px solid var(--line);padding-top:10px}.storms small{font-size:14px;color:var(--soft);display:block;margin-top:6px}.b.t::before{background:var(--mid)}
+.lev{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:340px;align-items:end;position:relative;border-bottom:2px solid #fff}.lev div{background:#7fe0d2;height:calc(var(--h)*10%);position:relative}.lev div.over{background:#ff8a66}.lev span{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:14px;font-weight:600;color:#0d2b30}.lev em{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-style:normal;font-size:13px;line-height:1.15;color:#0d2b30;font-weight:600}.lev hr{position:absolute;left:0;right:0;bottom:calc(var(--c)*10%);margin:0;border:0;border-top:4px solid #fde725}
+.how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 32px}.how li{border-top:3px solid var(--now);padding-top:12px;display:grid;gap:8px;align-content:start}.how p{font-size:16px}.how small{font-size:14px;color:var(--soft)}
+figure{margin:0;display:grid;gap:8px;align-content:start}figcaption{font-size:15px;color:var(--soft)}.sea figcaption h3{color:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.dmg{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px)}
+.dmg>div{display:grid;gap:18px;align-content:start}.big{font-size:clamp(56px,8vw,96px);color:var(--now)}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.b{display:flex;align-items:center;gap:8px;height:22px;white-space:nowrap}.b::before{content:"";height:14px;width:calc(var(--w)*.8);background:var(--bar)}.b.n::before{background:var(--now)}
+.note{font-size:15px;color:var(--soft)}
+.end{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}.end div{display:grid;gap:8px;align-content:start}.sun .big{color:inherit;font-size:clamp(48px,6vw,76px)}
+ul.lim{margin:0;padding-left:20px;display:grid;gap:10px;max-width:78ch}.lim li{color:#d3e4e4}.lim b{color:#fff}
+@media(max-width:860px){.storms{grid-template-columns:minmax(0,1fr)}.hero,.time,.lab{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:repeat(2,minmax(0,1fr))}.end{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.opt>div{grid-template-columns:minmax(0,1fr) auto}.opt .b{grid-column:1/-1;grid-row:2}.two,.how{grid-template-columns:minmax(0,1fr)}.pick button{grid-template-columns:minmax(0,1.5fr) minmax(0,.7fr) 66px;gap:8px;padding-inline:6px}}
+</style>
+</head>
+<body>
+<header class="band sea"><div class="in hero">
+<div>
+<p class="tools"><a href="../" style="color:inherit">← All projects</a></p>
+<h1>One storm could put 237,000 people in the water. One wall could keep most of them dry.</h1>
+<p>Beira, Mozambique, sits barely above the sea. Cyclone Idai hit it in 2019. I modelled a 100-year cyclone striking the city at high tide, then tested what would protect it.</p>
+<p>Drag the slider to see the same storm with today's defences and with a continuous 7 m sea wall.</p>
+<p class="tools">Individual course project, 2023. Built with Python, MATLAB, SFINCS, HydroMT, Delft-FIAT, TCWiSE and QGIS.</p>
+</div>
+<div>
+<div class="cmp" id="cmp"><img src="baseline.jpg" width="1093" height="1208" alt="Flood map of Beira with existing defences: most of the city is under one to three metres of water"><img src="extended7.jpg" width="1093" height="1208" alt="Flood map with a continuous 7 metre wall: the city is almost entirely dry"><i></i><span class="l">Existing defences</span><span class="r">Continuous 7 m wall</span><input type="range" id="split" min="0" max="100" value="50" aria-label="Slide between the existing defences and the continuous 7 metre wall"></div>
+<div class="key">0 m<b></b>3 m or deeper, maximum water depth</div>
+</div>
+</div></header>
+
+<main>
+<section class="band"><div class="in">
+<h2>Six attempts to save the city</h2>
+<p>Step through them in order. Each one faces the same 100-year cyclone, arriving at high tide.</p>
+<div class="in lab">
+<div>
+<canvas id="map" tabindex="0" role="img" aria-label="Flood depth map of Beira for the selected attempt" aria-describedby="tale"></canvas>
+<div class="read"><span>Water depth here<b id="rd"></b></span><span>With existing defences<b id="rb"></b></span><span>Ground level<b id="rg"></b></span></div>
+<div class="key" style="margin:0">0 m<b></b>3 m or deeper</div>
+<div class="seg" role="group" aria-label="Grid size" id="grid"></div>
+<p class="note" id="gnote" aria-live="polite"></p>
+<div class="seg" role="group" aria-label="Map layers"><button id="walls" aria-pressed="true">Walls</button><button id="lines" aria-pressed="false">Grid lines</button><button id="water" aria-pressed="true">Water</button></div>
+</div>
+<div>
+<div class="said" aria-live="polite"><div class="big" id="ppl"></div><p id="unit"></p><h3 id="head"></h3><p id="tale"></p></div>
+<div class="nav"><button id="prev">Previous</button><button id="next">Next attempt</button></div>
+<div class="pick" id="pick" role="group" aria-label="Attempts, with people in the water"></div>
+<h3>Other runs</h3>
+<div class="pick" id="more" role="group" aria-label="Other runs"></div>
+</div>
+</div>
+<p class="note">People and buildings are counted where water is deeper than 5 cm at the peak, using a 2020 population estimate. Point at or tap the map to read any cell; arrow keys also work. Runs with basins use a slightly revised terrain file, usually within 7 cm of the original.</p>
+</div></section>
+
+<section class="band sea"><div class="in">
+<h2>Without a better wall, the city goes under in five hours</h2>
+<div class="in time" style="width:100%">
+<div><svg id="chart" role="img" aria-label="Flooded area by hour. With existing defences it jumps from 8 to 56 square kilometres in five hours and is still 44 two days later. With a 6 metre wall it reaches 12. With a 7 metre wall it stays near 1."></svg></div>
+<div style="display:grid;gap:18px">
+<p>Flooding spreads from 8 km² to 56 km² in five hours as the sea peaks. The water then stays: almost two days later, 44 km² is still wet.</p>
+<p>That leaves little time to react once water arrives. People would have to move on the forecast, not on the flood.</p>
+<video src="storm-before.mp4" controls muted playsinline preload="metadata" aria-label="Animation of the flood with existing defences"></video>
+<p class="tools">Existing defences, at three times normal speed. The 1956 date comes from the synthetic cyclone and is not a real event.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>The tide decides whether it is a flood or a disaster</h2>
+<p>I ran six storms, from the kind expected every year to the 100-year event. The 100-year storm puts 22,000 people in the water if it lands at average sea level, and 237,000 if it lands at high tide with waves. The cyclone is the same. What changes is the sea it arrives on.</p>
+<div class="seg" id="metric" role="group" aria-label="Show"><button value="0" aria-pressed="true">People in the water</button><button value="1" aria-pressed="false">Building damage</button></div>
+<div class="storms" id="storms"></div>
+<p class="note">The wall in this comparison is the continuous 10 m version, the only one run for all six storms. The 7 m wall was run for the 100-year storm, with the same result. High tide includes a 20% allowance for waves.</p>
+<div class="end">
+<div><h3>A continuous wall works in all six storms</h3><p>At high tide it cuts the number of people in the water by 86% in the yearly storm and 99% in the 100-year storm.</p></div>
+<div><h3>A long storm can beat a high one</h3><p>The 25-year storm peaks half a metre lower than the 50-year storm, yet floods almost three times as many people. Its water stays above 4 m for 16 hours, not 3.</p></div>
+<div><h3>Rain is the smaller problem</h3><p>With rain switched off, the 100-year storm at average sea level still floods 20,800 people instead of 21,700. The sea does most of the harm.</p></div>
+</div>
+</div></section>
+
+<section class="band sea"><div class="in">
+<h2>Idai shows why 7 m is not the final answer</h2>
+<div class="in lab" style="align-items:center">
+<div><div id="lev" class="lev"></div></div>
+<div>
+<p>Seven metres stops the modelled 100-year storm. But the Idai surge used in this study was larger: 3.8 m, against 2.9 m. Arriving at high tide with waves, it would peak at 7.0 to 7.6 m along the coast and go over a 7 m wall.</p>
+<label for="crest" id="ct" style="font-weight:600"></label><input type="range" id="crest" min="50" max="100" step="5" value="70" style="width:100%;height:44px;margin:0;accent-color:#fde725">
+<p id="cv" aria-live="polite"></p>
+<p class="tools">This compares sea level with wall height only. The Idai surge was not run through the city model at high tide, and wave overtopping needs extra height.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>The poorest homes flood first, and the damage figures hide it</h2>
+<div class="end">
+<div><div class="big">4×</div><p>In the 10-year storm, 30% of informal homes flood, against 8% of formal homes. In the 25-year storm it is 95% against 65%.</p></div>
+<div><div class="big">57%</div><p>of the buildings flooded in the 10-year storm are informal homes.</p></div>
+<div><div class="big">11%</div><p>is their share of the damage in dollars, because the homes are valued so low. A plan ranked by money saved would put these families last.</p></div>
+</div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>What else could Beira do?</h2>
+<p>Protecting buildings one by one does not keep people out of the water, and in this storm the water is typically 2 m deep. These figures apply each option to the same 100-year flood.</p>
+<div><h3 style="margin-bottom:10px">Building damage, US$ million</h3><div class="opt" id="opt"></div></div>
+<div class="floor"><h3>Try it: raise every floor in the city</h3>
+<label for="lift" id="lt"></label><input type="range" id="lift" min="0" max="12" value="4"></div>
+<p class="note">The 6,565 protections do far better in milder storms. In a separate damage run covering 1 to 100-year floods, they cut expected annual damage by 61%, from $27.9 million to $10.8 million. Treat that as indicative: it used a different set of flood maps, and its damage does not rise steadily with storm rarity.</p>
+<h3>Options this model did not simulate</h3>
+<ol class="how">
+<li><h3>Early warning and evacuation</h3><p>Would save lives, not buildings. About 237,000 people would need to move before the storm, and the $455 million of damage would remain.</p></li>
+<li><h3>Mangroves and dunes</h3><p>Would soften waves and erosion. Published studies suggest roughly 5 to 50 cm less surge per kilometre of mangrove, so a narrow belt would support a wall, not replace it.</p></li>
+<li><h3>Bigger drains and pumps</h3><p>Would shorten the days of standing water. They would not stop this flood, because most of the water comes from the sea.</p></li>
+<li><h3>Moving people to higher ground</h3><p>Would remove the risk for good, but 68,800 buildings flood in this storm. It suits the few worst places, or new growth.</p></li>
+<li><h3>A higher sea</h3><p>One metre of sea-level rise would lift the 100-year storm to about 7.5 m, close to Idai at high tide. A 6 m wall beaten by half a metre left 43,000 people in the water.</p></li>
+<li><h3>A wall that can grow</h3><p>Follows from that result: wide foundations now, and room to add height later, would avoid paying for 10 m before it is needed.</p></li>
+</ol>
+</div></section>
+
+<section class="band sun"><div class="in">
+<h2>Conclusion: build one unbroken wall, and size it for Idai at high tide</h2>
+<div class="end">
+<div><div class="big">No gaps</div><p>Continuity matters most. An unbroken wall cuts the people in the water from 237,000 to 2,900. A 77 m gap lets 14,000 back in, and extra height on a shorter wall changes nothing.</p></div>
+<div><div class="big">8 m+</div><p>is the height to study next. The 100-year storm needs 7 m, but Idai at high tide would reach 7.6 m, before any allowance for sea-level rise.</p></div>
+<div><div class="big">People first</div><p>Rank areas by people and homes flooded, not only by dollars. Informal homes flood four times as often in the 10-year storm but make up 11% of the damage.</p></div>
+</div>
+<p>What I would do, in order: tie evacuation warnings to the tide as well as the storm, evacuate informal neighbourhoods first, build the wall as one closed line, and give it foundations that allow more height later.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>How it was done</h2>
+<ol class="how">
+<li><h3>Generate cyclones</h3><p>Simulated 100 years of South Indian Ocean cyclones from the statistics of real storms since 1980.</p><small>TCWiSE in MATLAB, IBTrACS records</small></li>
+<li><h3>Model the storm surge</h3><p>Ran the cyclones through a coastal model and picked six storms to stand for the 1, 5, 10, 25, 50 and 100-year events.</p><small>SFINCS, Python</small></li>
+<li><h3>Build the city grid</h3><p>Divided Beira into 50 m cells, 33,882 of them active. Each holds 100 terrain points at 5 m spacing, plus surface roughness and soil infiltration.</p><small>HydroMT-SFINCS, ESA WorldCover land cover</small></li>
+<li><h3>Flood it</h3><p>Applied surge, wind and rainfall together. The sea peaks at 6.5 m in the model, including high tide and wave set-up.</p><small>SFINCS, 17 simulated days per run</small></li>
+<li><h3>Test the defences</h3><p>Drew wall lines and dug basins into the terrain, then re-ran the same storm with different lengths, heights and basins.</p><small>QGIS, Python</small></li>
+<li><h3>Count the impact</h3><p>Overlaid peak depth on 81,668 buildings and a population map, and turned depth into damage. The method reproduces the original Delft-FIAT 100-year total.</p><small>Python, Delft-FIAT curves, analysis extended in 2026</small></li>
+</ol>
+<figure><img src="tracks.jpg" width="1600" height="553" style="background:#fff" alt="Map of hundreds of synthetic cyclone tracks crossing the South Indian Ocean from Australia to Mozambique"><figcaption>Synthetic tracks from a separate future-climate run: 28% fewer cyclones, with winds 3.3% stronger. 249 of these storms were run through the flood model.</figcaption></figure>
+</div></section>
+
+<section class="band sea"><div class="in">
+<h2>What this study does not show</h2>
+<ul class="lim">
+<li><b>Not validated.</b> Results are model output and were not checked here against observed flooding.</li>
+<li><b>Not costed.</b> Cost, land, drainage behind the wall and resettlement were not assessed. A wall can also fail or trap water.</li>
+<li><b>High tide is a worst case.</b> The model holds the sea at high tide for the whole storm and adds 20% for waves. A 100-year surge meeting high tide is rarer than once in 100 years.</li>
+<li><b>The 100-year storm is uncertain.</b> It comes from 100 simulated years, so it rests on very few events.</li>
+<li><b>Educational use.</b> Course data, notebooks and example thresholds were the starting point. Nothing here should guide real decisions.</li>
+</ul>
+<p class="tools">Land outline © OpenStreetMap contributors. Population from WorldPop 2020. Land cover from ESA WorldCover. Cyclone records from NOAA IBTrACS.</p>
+</div></section>
+</main>
+<script src="grid.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+for(const v of document.querySelectorAll('video')){const go=()=>{v.currentTime=60;v.defaultPlaybackRate=v.playbackRate=3};v.readyState?go():v.addEventListener('loadedmetadata',go,{once:true})}
+$('split').addEventListener('input',e=>$('cmp').style.setProperty('--x',e.target.value+'%'));
+
+const opts=[['No action',455,'today'],['Protect the 6,565 buildings most at risk',447.7,'2% less'],['Floodproof every building to 1 m',426.8,'6% less'],['Raise every floor by 1 m',256.9,'44% less'],['Raise every floor by 2 m',51,'89% less'],['Continuous 7 m wall',.4,'over 99% less']];
+$('opt').innerHTML=opts.map(([n,v,t],i)=>`<div><span>${n}</span><div class="b${i===5?' n':''}" style="--w:${Math.max(v/455*100,.6)}%">${v<1?v:Math.round(v)}</div><span>${t}</span></div>`).join('');
+const lift=[455,414.8,369,316.6,256.9,193.2,133.6,86.2,51,26.4,10.9,3.1,.8];
+const raise=()=>{const i=+$('lift').value;$('lt').textContent=`Raised by ${(i/4).toFixed(2)} m: $${lift[i]<10?lift[i]:Math.round(lift[i])} million of damage. 237,000 people still in the water.`};
+$('lift').addEventListener('input',raise);raise();
+
+const six=[[1,[1313,13195,1839],[.02,3.34,.21]],[5,[2615,23231,2734],[.15,5.23,.25]],[10,[2888,58010,2553],[.28,26.4,.26]],[25,[7514,204606,6383],[.42,173.6,.3]],[50,[2055,74400,1860],[.32,112.8,.32]],[100,[21707,237029,2888],[1.74,455,.43]]];
+const show=m=>{for(const b of $('metric').children)b.setAttribute('aria-pressed',+b.value===m);const top=m?455:237029;$('storms').innerHTML=six.map(s=>`<div><h3>${s[0]===1?'Yearly':s[0]+'-year'} storm</h3>`+['Average sea level','High tide','High tide, continuous wall'].map((n,i)=>{const v=s[m+1][i];return`<small>${n}</small><div class="b${['',' t',' n'][i]}" style="--w:${Math.max(v/top*100,.5)}%">${m?(v<.05?"under $0.1M":"$"+(v<10?v.toFixed(1):Math.round(v))+"M"):(Math.round(v/100)*100).toLocaleString('en-US')}</div>`}).join('')+'</div>').join('')};
+$('metric').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.value)});show(0);
+const peaks=[['1-yr',3.1],['5-yr',4.3],['10-yr',5],['25-yr',5.7],['50-yr',6.2],['100-yr',6.5],['Idai',7.6]];
+const crest=()=>{const c=$('crest').value/10,n=peaks.filter(p=>p[1]<c).length;$('lev').innerHTML=peaks.map(([k,v])=>`<div class="${v>=c?'over':''}" style="--h:${v}"><span>${v.toFixed(1)}</span><em>${k}</em></div>`).join('')+`<hr style="--c:${c}">`;$('ct').textContent=`Wall height: ${c.toFixed(1)} m`;$('cv').textContent=n===7?'Higher than all seven peaks, including Idai at high tide.':`Higher than ${n} of the 7 peak sea levels. Orange storms go over the top.`};
+$('crest').addEventListener('input',crest);crest();
+const hours={'Existing defences':[3.1,3.2,3.3,3.5,3.7,4.1,4.6,5.3,6.1,7,8.3,11.3,19,27.7,40.5,56,58.3,55.4,53.7,52.9,52.5,52.3,52.2,51.7,51.3,51,50.7,50.3,50,49.7,49.3,48.9,48.6,48.3,48.1,47.9,47.5,46.9,46.5,46.4,46.4,46.4,46.2,45.9,45.7,45.5,45.5,45.3,45.2,45,44.8,44.6,44.5,44.4,44.3,44.1,43.9,43.7,43.6,43.6,43.5],
+'6 m wall':[.9,.9,.9,.9,.9,.9,.9,1,1,1,1,1.1,1.2,1.3,3.5,11.5,11.8,10.5,10.1,9.9,9.9,10.1,10.2,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10,10,10,10,10,10.1,10,9.9,9.8,9.9,9.9,10,10,10,9.9,9.9,10,10,10,9.9,9.9,9.9,9.9,9.9,9.9,9.9,9.9,9.9,9.9,9.9,9.9],
+'7 m wall':[.9,.9,.9,.9,.9,.9,.9,1,1,1,1,1.1,1.2,1.3,1.4,1.2,.7,.5,.6,.6,.6,.9,1,.9,.9,.9,.9,1,1,1,1,1,1,1,1,1.1,1,1,1,1,1,1.1,1.1,1,1,1,1.1,1.1,1.1,1.1,1,1,1.1,1.1,1.1,1.1,1,1,1.1,1.1,1.1]};
+const chart=$('chart');
+function plot(){
+  const w=chart.clientWidth,h=320,l=34,b=34,t=24,X=i=>l+i/60*(w-l-6),Y=v=>t+(1-v/60)*(h-t-b);
+  let s=`<text x="0" y="12">Flooded area, km²</text>`;
+  for(const v of [0,20,40,60])s+=`<path d="M${l} ${Y(v)}H${w}" stroke="#2f6069"/><text x="${l-8}" y="${Y(v)+5}" text-anchor="end">${v}</text>`;
+  s+=`<path d="M${X(14)} ${t}V${h-b}" stroke="#fff" stroke-dasharray="4 4"/><text x="${X(14)-8}" y="${t+30}" text-anchor="end">sea peaks</text>`;
+  for(const [i,n] of [[2,'−12 h'],[14,'0'],[26,'+12 h'],[38,'+24 h'],[50,'+36 h']])s+=`<text x="${X(i)}" y="${h-8}" text-anchor="middle">${n}</text>`;
+  Object.entries(hours).forEach(([n,a],k)=>{const c=['#fde725','#ff8a66','#7fe0d2'][k];s+=`<path d="M${a.map((v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linejoin="round"/><text x="${w-4}" y="${Y(a[48])-12}" text-anchor="end" style="fill:${c};font-weight:600;font-size:15px">${n}</text>`});
+  chart.innerHTML=s;
+}
+const ro=new ResizeObserver(plot);ro.observe(chart);
+
+const {nx,ny,terrain,runs}=GRID,un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const T=un(terrain),D={},pics={};
+for(const k in runs)D[k]=un(runs[k].d);
+const story=[
+['base','Do nothing',237,'455','The sea takes most of the city','Water pours over and around the existing defences. Most of the city ends up 1 to 3 m deep, and 68,800 buildings flood.'],
+['w15b','Build the wall higher',169,'100','A 15 m wall, and the water walks around it','A wall more than twice the height of the sea, plus two basins. The result matches a 10 m wall, because the coast north-west of the port is still open.'],
+['w15b4','Dig more basins',148,'58','Four basins fill up','Extra storage lowers the water and cuts damage by about 40%, but the sea keeps coming through the same opening.'],
+['gap','Extend the wall, miss a joint',14,'3','77 metres undo part of the work','A lower, longer wall works far better at once. But two sections do not quite meet, and the sea finds the gap.'],
+['x6','Close the gap, save on height',43,'11','A 6 m wall is half a metre too low','No gaps now, but the sea peaks at 6.5 m and spills over a long stretch. More people get wet than with the gap.'],
+['x7','Close the gap, build to 7 m',2.9,'0.4','The city stays dry','Continuous, and just above the peak. Only 126 buildings still flood. Going to 10 m gives the same result.']];
+const extra=[['w10b','10 m wall, two basins',169,'100','Same result as the 15 m wall','Five metres less wall, and no measurable difference.'],['x10b4','10 m wall with the gap, four basins',7.7,'1','Basins catch part of the leak','With the 77 m gap left open, four basins roughly halve the number of people affected.'],['x10','Continuous 10 m wall',2.9,'0.4','No better than 7 m','Three metres more height adds nothing in this storm.']];
+const all=[...story,...extra],fmt=n=>(n*1000).toLocaleString('en-US');
+const sizes=[[0,'10 m','Sharpened with the 5 m terrain, so streets and drains show up. Readings come from the 50 m cell.'],[1,'50 m model grid','The grid the model solved: each square is one 50 m cell.'],[2,'100 m','The 50 m result averaged into 100 m squares. The model was not re-run.'],[5,'250 m','The 50 m result averaged into 250 m squares. Drains and roads disappear.'],[10,'500 m','The 50 m result averaged into 500 m squares. Only the broad pattern survives.']];
+let run='base',size=1,at=[84,122];
+const cv=$('map'),g=cv.getContext('2d');cv.width=nx*5;cv.height=ny*5;
+const V=[[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]];
+const vir=t=>{t=Math.min(Math.max(t,0),1)*4;const i=Math.min(t|0,3),f=t-i;return V[i].map((a,j)=>Math.round(a+(V[i+1][j]-a)*f))};
+const ground=t=>{if(!t)return[15,63,71];const z=t/10-10;if(z<0)return[28,88,98];const q=Math.min(z/9,1);return[214-q*70,208-q*62,190-q*70].map(Math.round)};
+const block=(A,x,y,s)=>{let a=0,n=0;for(let j=y;j<Math.min(y+s,ny);j++)for(let i=x;i<Math.min(x+s,nx);i++)if(T[j*nx+i]){a+=A[j*nx+i];n++}return n?a/n:0};
+const on=i=>$(i).getAttribute('aria-pressed')==='true';
+function draw(){
+  const s=size||1,W=5*s;
+  g.fillStyle='rgb(15,63,71)';g.fillRect(0,0,cv.width,cv.height);
+  for(let y=0;y<ny;y+=s)for(let x=0;x<nx;x+=s){
+    const t=block(T,x,y,s);if(!t)continue;
+    const d=block(D[run],x,y,s)/50,wet=size&&on('water')&&d>.05;
+    g.fillStyle=`rgb(${wet?vir(d/3):ground(t)})`;g.fillRect(x*5,y*5,W,W);
+  }
+  if(!size&&on('water')){
+    const p=pics[run]||(pics[run]=Object.assign(new Image,{onload:draw,src:`depth-${run}.png`}));
+    if(p.complete&&p.naturalWidth)g.drawImage(p,0,0,cv.width,cv.height);
+  }
+  if(on('lines')){g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;g.beginPath();for(let x=0;x<=nx;x+=s){g.moveTo(x*5,0);g.lineTo(x*5,cv.height)}for(let y=0;y<=ny;y+=s){g.moveTo(0,y*5);g.lineTo(cv.width,y*5)}g.stroke()}
+  if(on('walls')){
+    for(const [c,w] of [['#0d2b30',11],['#ff5a36',6]]){g.strokeStyle=c;g.lineWidth=w;g.lineJoin=g.lineCap='round';for(const l of runs[run].w){g.beginPath();l.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x*5,y*5));g.stroke()}}
+    if(run==='gap'||run==='x10b4'){g.lineWidth=6;g.strokeStyle='#fff';g.beginPath();g.arc(12.5*5,78.3*5,34,0,7);g.stroke();g.font='600 34px "Source Sans 3",sans-serif';g.lineWidth=8;g.strokeStyle='#0d2b30';g.strokeText('77 m gap',108,404);g.fillStyle='#fff';g.fillText('77 m gap',108,404)}
+  }
+  const x=at[0]-at[0]%s,y=at[1]-at[1]%s;
+  g.lineWidth=9;g.strokeStyle='#0d2b30';g.strokeRect(x*5-4,y*5-4,W+8,W+8);g.lineWidth=4;g.strokeStyle='#fff';g.strokeRect(x*5-4,y*5-4,W+8,W+8);
+  const t=block(T,x,y,s),m=v=>t?(v/50).toFixed(1)+' m':'–';
+  $('rd').textContent=m(block(D[run],x,y,s));$('rb').textContent=m(block(D.base,x,y,s));$('rg').textContent=t?(t/10-10).toFixed(1)+' m':'–';
+}
+function setRun(k){
+  run=k;for(const b of document.querySelectorAll('.pick button'))b.setAttribute('aria-pressed',b.value===k);
+  const r=all.find(q=>q[0]===k),i=story.indexOf(r);
+  $('ppl').textContent=fmt(r[2]);$('head').textContent=r[4];
+  $("unit").textContent=`people in the water and $${r[3]} million of building damage`;$("tale").textContent=r[5];
+  $('prev').disabled=i===0;$('next').disabled=i===story.length-1;draw();
+}
+function setSize(s){size=s;for(const b of $('grid').children)b.setAttribute('aria-pressed',b.value===String(s));$('gnote').textContent=sizes.find(q=>q[0]===s)[2];draw()}
+const row=([k,n,p])=>`<button value="${k}"><span>${n}</span><i style="--w:${p/237*100}%"></i><em>${fmt(p)}</em></button>`;
+$('pick').innerHTML=story.map(row).join('');$('more').innerHTML=extra.map(row).join('');
+$('grid').innerHTML=sizes.map(([s,n])=>`<button value="${s}">${n}</button>`).join('');
+for(const p of ['pick','more'])$(p).addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRun(b.value)});
+const go=d=>{const i=story.findIndex(r=>r[0]===run);setRun(story[Math.min(Math.max(i<0?0:i+d,0),story.length-1)][0])};
+$('prev').addEventListener('click',()=>go(-1));$('next').addEventListener('click',()=>go(1));
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSize(+b.value)});
+for(const i of ['walls','lines','water'])$(i).addEventListener('click',()=>{$(i).setAttribute('aria-pressed',!on(i));draw()});
+let wait=0;
+const move=(x,y)=>{at=[Math.min(Math.max(x,0),nx-1),Math.min(Math.max(y,0),ny-1)];if(!wait)wait=requestAnimationFrame(()=>{wait=0;draw()})};
+const point=e=>{const r=cv.getBoundingClientRect();move((e.clientX-r.left)/r.width*nx|0,(e.clientY-r.top)/r.height*ny|0)};
+cv.addEventListener('pointermove',point);cv.addEventListener('pointerdown',point);
+cv.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d){e.preventDefault();const s=size||1;move(at[0]+d[0]*s,at[1]+d[1]*s)}});
+setSize(1);setRun('base');
+}
+</script>
+</body>
+</html>
