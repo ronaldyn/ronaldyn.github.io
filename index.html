@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ronaldyn Dabu van Broeckhuysen, coastal modelling</title>
-<meta name="description" content="Coastal modelling projects by Ronaldyn Dabu van Broeckhuysen: cyclone waves, flood risk and model validation.">
+<title>Ronaldyn Dabu van Broeckhuysen, coastal engineer</title>
+<meta name="description" content="Ronaldyn Dabu van Broeckhuysen is a coastal engineer specialising in numerical models of waves, storm flooding, shoreline change and breakwaters.">
 <link rel="canonical" href="https://ronaldyn.github.io/">
 <!-- Picture preview when the link is shared on LinkedIn or in a chat -->
-<meta property="og:title" content="Ronaldyn Dabu van Broeckhuysen, coastal modelling">
-<meta property="og:description" content="Projects on cyclone waves, flood risk and model validation.">
+<meta property="og:title" content="Ronaldyn Dabu van Broeckhuysen, coastal engineer">
+<meta property="og:description" content="Coastal engineer specialising in numerical models of waves, storm flooding, shoreline change and breakwaters.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ronaldyn.github.io/">
 <meta property="og:image" content="https://ronaldyn.github.io/images/cyclone-idai.jpg">
@@ -22,10 +22,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grote
 .in{max-width:1160px;margin:auto;padding:0 24px}
 header .in{padding-top:56px;padding-bottom:40px}
 h1{font-size:clamp(34px,5vw,54px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
-header p{font-size:20px;color:var(--soft);max-width:34em;margin:0}
+header p{font-size:20px;color:var(--soft);max-width:38em;margin:0}
 h2{font-size:25px;line-height:1.2;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
 p{margin:0 0 14px}a{color:var(--go)}
 .tools{color:var(--soft);font-size:15px}
+.role{font-size:15px}
 .pic{display:block;border-radius:8px;overflow:hidden}
 .pic img{display:block;width:100%;height:auto;aspect-ratio:7/5;object-fit:cover}
 .links{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:0}
@@ -46,7 +47,7 @@ footer .in{padding-top:28px;padding-bottom:48px}footer p{margin:0}
 <body>
 <header><div class="in">
 <h1>Ronaldyn Dabu van Broeckhuysen</h1>
-<p>I work with coastal models: waves, cyclones, flooding and how well the results match real measurements.</p>
+<p>I'm a coastal engineer specialising in numerical models of waves, storm flooding, shoreline change and breakwaters. I'm first author of papers on shoreline change and storm hazards, including in the <i>Journal of Coastal Research</i>.</p>
 <p class="links profiles"><a href="https://www.linkedin.com/in/rona-van-broeckhuysen-342baa144">LinkedIn</a><a href="https://scholar.google.com/citations?user=IPkqxAEAAAAJ&amp;hl=en">Google Scholar</a><a href="https://orcid.org/0000-0003-0105-3019">ORCID</a></p>
 </div></header>
 
@@ -54,31 +55,45 @@ footer .in{padding-top:28px;padding-bottom:48px}footer p{margin:0}
 <main class="in">
 
 <article class="lead">
-<a class="pic" href="cyclone-idai-wave-lab/" tabindex="-1"><img src="images/cyclone-idai.jpg" width="1238" height="887" alt="Map of modelled wave heights during Cyclone Idai, highest around the storm's eye near Beira"></a>
-<div>
-<h2>Cyclone Idai wave lab</h2>
-<p>How well can a wave model reproduce a major cyclone? This interactive map plays 80 hours of modelled waves across the Mozambique Channel, checks them against 820 satellite measurements and compares three alternative storms.</p>
-<p class="tools">Delft3D-WAVE (SWAN), satellite altimetry, JavaScript. Builds on a 2023 group project.</p>
-<p class="links"><a class="go" href="cyclone-idai-wave-lab/">Open the wave lab</a><a href="https://github.com/ronaldyn/ronaldyn.github.io/tree/main/cyclone-idai-wave-lab">View on GitHub</a></p>
-</div>
-</article>
-
-<article class="lead">
 <a class="pic" href="culatra-dunes/" tabindex="-1"><img src="images/culatra-dunes.jpg" width="1120" height="800" alt="Map of the eastern end of Culatra Island with red bars showing how far the modelled dune foot retreated at each transect"></a>
 <div>
 <h2>When the dune feeds the beach</h2>
 <p>What happens to a beach when storms cut back its dunes? This companion to our 2025 preprint replays two years of storms on Culatra Island, Portugal, along 85 transects, and shows how sand lost from the dune can help hold the shoreline in place.</p>
-<p class="tools">ShorelineS, SnapWave, MATLAB, Python, JavaScript. With Dano Roelvink, Juan Garzon and Ap van Dongeren.</p>
+<p class="tools">ShorelineS, SnapWave, MATLAB, Python, JavaScript.</p>
+<p class="role"><b>My role:</b> Lead author. I did most of the work, with co-authors Dano Roelvink, Juan Garzon and Ap van Dongeren.</p>
 <p class="links"><a class="go" href="culatra-dunes/">Explore the island</a><a href="https://doi.org/10.5194/egusphere-2025-2384">Read the preprint</a><a href="https://github.com/ronaldyn/ronaldyn.github.io/tree/main/culatra-dunes">View on GitHub</a></p>
 </div>
 </article>
 
 <article class="lead">
+<a class="pic" href="beira-flood-risk/" tabindex="-1"><img src="images/beira-flood-risk.jpg" width="1128" height="806" alt="Flood map of Beira, split between existing defences on the left, mostly flooded, and a 7 metre sea wall on the right, mostly dry"></a>
+<div>
+<h2>Beira flood risk study</h2>
+<p>What would protect Beira from a 100-year cyclone at high tide? In the model, an unbroken 7 m sea wall cuts the number of people in the water from 237,000 to 2,900, but leaving a 77 m gap lets 14,000 back in.</p>
+<p class="tools">SFINCS, HydroMT, Delft-FIAT, TCWiSE, Python, MATLAB, QGIS.</p>
+<p class="role"><b>My role:</b> Sole author. Individual course project, 2023.</p>
+<p class="links"><a class="go" href="beira-flood-risk/">Open the flood study</a><a href="https://github.com/ronaldyn/ronaldyn.github.io/tree/main/beira-flood-risk">View on GitHub</a></p>
+</div>
+</article>
+
+<article class="lead">
+<a class="pic" href="cyclone-idai-wave-lab/" tabindex="-1"><img src="images/cyclone-idai.jpg" width="1238" height="887" alt="Map of modelled wave heights during Cyclone Idai, highest around the storm's eye near Beira"></a>
+<div>
+<h2>Cyclone Idai wave lab</h2>
+<p>How well can a wave model reproduce a major cyclone? This interactive map plays 80 hours of modelled waves across the Mozambique Channel, checks them against 820 satellite measurements and compares three alternative storms.</p>
+<p class="tools">Delft3D-WAVE (SWAN), satellite altimetry, JavaScript.</p>
+<p class="role"><b>My role:</b> I did most of the work. It builds on a 2023 group project.</p>
+<p class="links"><a class="go" href="cyclone-idai-wave-lab/">Open the wave lab</a><a href="https://github.com/ronaldyn/ronaldyn.github.io/tree/main/cyclone-idai-wave-lab">View on GitHub</a></p>
+</div>
+</article>
+
+<article>
 <a class="pic" href="breakwater-story/" tabindex="-1"><img src="images/breakwater-story.jpg" width="1120" height="800" alt="Cross-section of a rock breakwater with a concrete wall on top and a storm wave breaking on its slope"></a>
 <div>
 <h2>Can this breakwater survive the storm?</h2>
 <p>What does it take to stop a 1-in-500-year storm? This design for a fictional harbour uses rocks of about 8 tonnes, and a wall that turned out higher than it needed to be. Change the waves, rock and wall height to see how the design responds.</p>
-<p class="tools">SwanOne, XBeach, SMath, EurOtop, JavaScript. Coursework with a project partner, IHE Delft, 2023.</p>
+<p class="tools">SwanOne, XBeach, SMath, EurOtop, JavaScript.</p>
+<p class="role"><b>My role:</b> I did most of the work, with a project partner. Coursework at IHE Delft, 2023.</p>
 <p class="links"><a class="go" href="breakwater-story/">Test the design</a><a href="https://github.com/ronaldyn/ronaldyn.github.io/tree/main/breakwater-story">View on GitHub</a></p>
 </div>
 </article>
@@ -88,18 +103,9 @@ footer .in{padding-top:28px;padding-bottom:48px}footer p{margin:0}
 <div>
 <h2>Beira dune erosion study</h2>
 <p>Where would Cyclone Idai break through Beira's dunes? In this two-hour storm simulation, crests above 5.5 m barely moved, while lower sections failed and the flooded land grew from 8 to about 50 hectares.</p>
-<p class="tools">XBeach, sediment transport, JavaScript. Individual project, 2023.</p>
+<p class="tools">XBeach, sediment transport, JavaScript.</p>
+<p class="role"><b>My role:</b> Sole author. Individual project, 2023.</p>
 <p class="links"><a class="go" href="beira-dune-erosion/">Open the dune study</a><a href="https://github.com/ronaldyn/ronaldyn.github.io/tree/main/beira-dune-erosion">View on GitHub</a></p>
-</div>
-</article>
-
-<article>
-<a class="pic" href="beira-flood-risk/" tabindex="-1"><img src="images/beira-flood-risk.jpg" width="1128" height="806" alt="Flood map of Beira, split between existing defences on the left, mostly flooded, and a 7 metre sea wall on the right, mostly dry"></a>
-<div>
-<h2>Beira flood risk study</h2>
-<p>What would protect Beira from a 100-year cyclone at high tide? In the model, an unbroken 7 m sea wall cuts the number of people in the water from 237,000 to 2,900, but leaving a 77 m gap lets 14,000 back in.</p>
-<p class="tools">SFINCS, HydroMT, Delft-FIAT, TCWiSE, Python, MATLAB, QGIS. Individual course project, 2023.</p>
-<p class="links"><a class="go" href="beira-flood-risk/">Open the flood study</a><a href="https://github.com/ronaldyn/ronaldyn.github.io/tree/main/beira-flood-risk">View on GitHub</a></p>
 </div>
 </article>
 
@@ -108,7 +114,8 @@ footer .in{padding-top:28px;padding-bottom:48px}footer p{margin:0}
 <div>
 <h2>Better inputs beat more simulations</h2>
 <p>What limits the accuracy of simulated waves on Spain's north coast? Tested against two buoys, 10 well-chosen simulations did as well as 50. A more realistic wave spectrum cut the wave period bias at Santoña from 3.4 to 0.3 seconds.</p>
-<p class="tools">SWAN, statistical downscaling, buoy validation, C#. Extends a 2023 class experiment.</p>
+<p class="tools">SWAN, statistical downscaling, buoy validation, C#.</p>
+<p class="role"><b>My role:</b> I did most of the work. It extends a 2023 class experiment.</p>
 <p class="links"><a class="go" href="cantabria-waves/">Open the wave study</a><a href="https://github.com/ronaldyn/ronaldyn.github.io/tree/main/cantabria-waves">View on GitHub</a></p>
 </div>
 </article>
@@ -118,7 +125,8 @@ footer .in{padding-top:28px;padding-bottom:48px}footer p{margin:0}
 <div>
 <h2>Will the wall hold?</h2>
 <p>Can a breakwater stop a tsunami-like wave? In this simulated 50 m wave flume, the water climbed to 0.36 m and stopped about 10 cm below the top of the wall. The wave's speed matched theory to within 1%.</p>
-<p class="tools">IH2VOF, Perl, JavaScript. Independent project.</p>
+<p class="tools">IH2VOF, Perl, JavaScript.</p>
+<p class="role"><b>My role:</b> I did the simulation and analysis. Independent project.</p>
 <p class="links"><a class="go" href="breakwater-showcase/">Open the wave test</a><a href="https://github.com/ronaldyn/ronaldyn.github.io/tree/main/breakwater-showcase">View on GitHub</a></p>
 </div>
 </article>
